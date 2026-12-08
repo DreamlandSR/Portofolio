@@ -83,6 +83,7 @@ web/
 │  ├─ Notifications/              # NewContactMessage (queued)
 │  ├─ Policies/                   # satu Policy per model admin (semua cek Gate `admin`)
 │  ├─ Providers/                  # AppServiceProvider, FortifyServiceProvider
+│  ├─ View/Components/            # komponen berkelas, mis. SiteHeader (menu dari config/portofolio.php)
 │  └─ Services/
 │     ├─ ServiceClient.php        # SATU-SATUNYA klien HTTP ke service Rust
 │     ├─ MarkdownRenderer.php
@@ -93,10 +94,10 @@ web/
 ├─ database/{migrations,factories,seeders}/   # seeder dummy untuk lokal/staging
 ├─ resources/
 │  ├─ css/app.css                 # Tailwind 4, token warna terang/gelap
-│  ├─ js/app.js, theme.js, admin/{markdown-preview.js, sort-images.js}
+│  ├─ js/app.js, theme.js, nav.js, admin/{markdown-preview.js, sort-images.js}
 │  └─ views/
-│     ├─ layouts/{public,admin,auth}.blade.php
-│     ├─ components/              # seo, nav, footer, theme-toggle, project-card, chart-bar, ...
+│     ├─ components/layouts/{public,admin,auth}.blade.php   # dipakai sebagai <x-layouts.public>
+│     ├─ components/              # seo, site-header, site-footer, theme-toggle, project-card, chart-bar, ...
 │     ├─ public/{home,about,projects/,blog/,contact,privacy}.blade.php
 │     ├─ admin/...
 │     └─ feeds/{rss,sitemap}.blade.php
@@ -168,7 +169,7 @@ Tabel ringkasan harian bisa ditambah nanti bila query > 200 ms.
 ### Publik (middleware: `web`, `RecordPageView`, `SecurityHeaders`)
 | Method | Path | Keterangan | US |
 |---|---|---|---|
-| GET | `/` | Beranda | US-01 |
+| GET | `/` | Beranda (route `beranda`) | US-01 |
 | GET | `/tentang` | Tentang | US-02 |
 | GET | `/cv/unduh` | Unduh CV aktif (event `cv_download`; tanpa event `pageview`) | US-02 |
 | GET | `/proyek?jenis=&teknologi[]=&page=` | Daftar + filter | US-03 |
@@ -180,7 +181,7 @@ Tabel ringkasan harian bisa ditambah nanti bila query > 200 ms.
 | GET | `/feed` | RSS 2.0 | US-07 |
 | GET | `/kontak` | Form kontak | US-08 |
 | POST | `/kontak` | Kirim pesan (`throttle:contact` = 3/10 menit/IP, honeypot) | US-08 |
-| GET | `/kebijakan-privasi` | Kebijakan Privasi | US-11 |
+| GET | `/kebijakan-privasi` | Kebijakan Privasi (route `privasi`) | US-11 |
 | GET | `/sitemap.xml` | Sitemap | US-10 |
 | GET | `/robots.txt` | Robots (route, agar URL sitemap mengikuti `APP_URL`) | US-10 |
 
@@ -248,6 +249,7 @@ Batas service: body maksimum 7 MB khusus endpoint gambar (64 KB untuk lainnya); 
 |---|---|
 | `APP_NAME`, `APP_ENV`, `APP_KEY`, `APP_DEBUG`, `APP_URL` | produksi: `APP_ENV=production`, `APP_DEBUG=false` |
 | `APP_LOCALE=id` | |
+| `SITE_DESCRIPTION` | opsional; meta description default (`config/portofolio.php`) |
 | `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE=portofolio_web`, `DB_USERNAME`, `DB_PASSWORD` | user DB produksi khusus, hak hanya ke `portofolio_web` |
 | `SESSION_DRIVER=database`, `SESSION_SECURE_COOKIE`, `SESSION_LIFETIME=120` | |
 | `QUEUE_CONNECTION=database` | |

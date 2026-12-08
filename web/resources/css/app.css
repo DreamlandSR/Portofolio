@@ -3,7 +3,72 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+/* Mode gelap berbasis class .dark di <html> (diatur skrip tema). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+/*
+ * Token warna. Kontras (WCAG 2.2 AA, teks normal >= 4.5:1):
+ * terang: ink 17.85, muted 7.58, accent 5.47 terhadap surface (di surface-muted: 16.30 / 6.92 / 5.00);
+ *         on-accent di atas accent 5.47
+ * gelap:  ink 15.27, muted 7.34, accent 12.73 terhadap surface (di surface-muted: 11.87 / 5.71 / 9.89);
+ *         on-accent di atas accent 12.73
+ */
+:root {
+    --warna-surface: #ffffff;
+    --warna-surface-muted: #f1f5f9;
+    --warna-ink: #0f172a;
+    --warna-muted: #475569;
+    --warna-line: #e2e8f0;
+    --warna-accent: #0f766e;
+    --warna-on-accent: #ffffff;
+    color-scheme: light;
+}
+
+.dark {
+    --warna-surface: #0b1120;
+    --warna-surface-muted: #1e293b;
+    --warna-ink: #e2e8f0;
+    --warna-muted: #94a3b8;
+    --warna-line: #1e293b;
+    --warna-accent: #5eead4;
+    --warna-on-accent: #0b1120;
+    color-scheme: dark;
+}
+
+@theme inline {
+    --color-surface: var(--warna-surface);
+    --color-surface-muted: var(--warna-surface-muted);
+    --color-ink: var(--warna-ink);
+    --color-muted: var(--warna-muted);
+    --color-line: var(--warna-line);
+    --color-accent: var(--warna-accent);
+    --color-on-accent: var(--warna-on-accent);
+}
+
+/* Kontrol yang butuh JS disembunyikan bila JS tidak berjalan. */
+html:not(.js) .js-only {
+    display: none !important;
+}
+
+/* Menu mobile: tertutup secara default hanya bila JS aktif; tanpa JS tetap terlihat. */
+@media (width < 48rem) {
+    .js [data-nav]:not([data-open]) {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
 }

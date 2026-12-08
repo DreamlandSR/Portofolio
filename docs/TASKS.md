@@ -46,13 +46,13 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
 ## Fondasi
 
 ## T-01: Standarisasi repo (PHP 8.4, README, lint OpenAPI)
-- Status: review
+- Status: done
 - Layanan: repo (web config + CI)
 - Branch: `chore/T-01-standarisasi-repo`
 - User story: – (asumsi PRD A-05)
 - Kriteria penerimaan:
   - [x] `web/composer.json` → `"php": "^8.4"`; `composer.lock` diperbarui; `web/AGENTS.md` menyebut PHP 8.4.
-  - [ ] `.github/workflows/web.yml` memakai PHP 8.4 dan tetap hijau. (sudah diubah; menunggu CI)
+  - [x] `.github/workflows/web.yml` memakai PHP 8.4 dan tetap hijau.
   - [x] README menyebut port service `8090` (bukan 8080) dan PHP 8.4.
   - [x] `scripts/setup.ps1` aman dijalankan ulang: mensyaratkan PHP 8.4, memakai port 8090, dan tidak menimpa
         `AGENTS.md`, `deny.toml`, `rust-toolchain.toml`, `.env.example` yang sudah ada; template di `scripts/templates/` diselaraskan.
@@ -61,19 +61,19 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
 - Catatan teknis: tidak ada perubahan perilaku aplikasi. Keputusan memasang Laravel Boost (instruksi di `web/CLAUDE.md`) ditanyakan ke pemilik, bukan bagian tugas ini.
 
 ## T-02: Layout publik, tema gelap/terang, header keamanan, Kebijakan Privasi
-- Status: todo
+- Status: review
 - Layanan: web
 - Branch: `feat/T-02-layout-publik`
 - User story: US-09, US-11, sebagian US-10
 - Kriteria penerimaan:
-  - [ ] Layout `layouts/public` dengan header (nav ke Beranda, Tentang, Proyek, Blog, Kontak), footer (tautan Kebijakan Privasi), tautan "lompat ke konten", landmark semantik.
-  - [ ] Menu mobile dapat dibuka/ditutup dengan keyboard (`aria-expanded` benar); layout benar di 360 px.
-  - [ ] Toggle tema: default `prefers-color-scheme`, pilihan disimpan di `localStorage`, tanpa FOUC (skrip inline ber-nonce di `<head>`).
-  - [ ] Komponen `<x-seo>` dasar: `<title>`, meta description, canonical (dipakai semua halaman publik selanjutnya).
-  - [ ] Middleware `SecurityHeaders`: CSP dengan nonce, `X-Content-Type-Options`, `Referrer-Policy`, `frame-ancestors 'none'`, `Permissions-Policy`.
-  - [ ] Halaman `/kebijakan-privasi` (konten statis sesuai PRD US-11: data kontak, retensi 12 bulan, statistik tanpa cookie & tanpa IP).
-  - [ ] Route sementara `/` menampilkan placeholder agar layout bisa diuji (diganti di T-11).
-  - [ ] Test Pest: halaman privasi 200 + berisi kata kunci retensi; header keamanan ada; nonce CSP sama dengan nonce skrip.
+  - [x] Layout `<x-layouts.public>` dengan header (nav ke Beranda, Tentang, Proyek, Blog, Kontak; menu tampil bila route-nya ada), footer (tautan Kebijakan Privasi), tautan "lompat ke konten", landmark semantik.
+  - [x] Menu mobile dapat dibuka/ditutup dengan keyboard (`aria-expanded` benar, Escape menutup); layout benar di 360 px. (diuji pemilik di peramban)
+  - [x] Toggle tema: default `prefers-color-scheme`, pilihan disimpan di `localStorage`, tanpa FOUC (skrip inline ber-nonce di `<head>`).
+  - [x] Komponen `<x-seo>` dasar: `<title>`, meta description, canonical (dipakai semua halaman publik selanjutnya).
+  - [x] Middleware `SecurityHeaders`: CSP dengan nonce, `X-Content-Type-Options`, `Referrer-Policy`, `frame-ancestors 'none'`, `Permissions-Policy`.
+  - [x] Halaman `/kebijakan-privasi` (konten statis sesuai PRD US-11: data kontak, retensi 12 bulan, statistik tanpa cookie & tanpa IP).
+  - [x] Route sementara `/` menampilkan placeholder agar layout bisa diuji (diganti di T-11).
+  - [x] Test Pest: halaman privasi 200 + berisi kata kunci retensi; header keamanan ada; nonce CSP sama dengan nonce skrip.
 - Catatan teknis: Tailwind 4 dengan variant `dark` berbasis class pada `<html>`; token warna memenuhi kontras AA di dua mode.
 
 ## T-03: Login admin + 2FA + layout admin
