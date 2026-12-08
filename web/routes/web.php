@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// Beranda sementara (placeholder); diganti halaman lengkap di T-11.
+Route::view('/', 'public.home')->name('beranda');
+
+Route::view('/kebijakan-privasi', 'public.privacy')->name('privasi');
