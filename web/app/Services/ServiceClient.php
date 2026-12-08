@@ -1,0 +1,187 @@
+<?php
+
+namespace App\Services;
+
+use App\Services\Exceptions\ServiceRejected;
+use App\Services\Exceptions\ServiceUnavailable;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\Http;
+use SensitiveParameter;
+
+/**
+ * SATU-SATUNYA jalur web → service Rust (web/AGENTS.md). Mengirim
+ * `Authorization: Bearer <SERVICE_TOKEN>` dan memetakan kegagalan ke
+ * {@see ServiceUnavailable} (sementara; lakukan degradasi halus) atau
+ * {@see ServiceRejected} (4xx; permintaan perlu diperbaiki).
+ *
+ * Method per endpoint ditambahkan di tugas pemakainya: optimizeImage (T-08b),
+ * recordEvent (T-16b), stats (T-17b).
+ */
+final class ServiceClient
+{
+    /** Pencatatan event kunjungan: harus cepat, tidak boleh menahan halaman. */
+    public const TIMEOUT_EVENT = 2;
+
+    /** Statistik dashboard. */
+    public const TIMEOUT_STATS = 5;
+
+    /** Optimasi gambar (sinkron, admin menunggu). */
+    public const TIMEOUT_GAMBAR = 20;
+
+    public const TIMEOUT_HEALTH = 2;
+
+    /** Batas waktu membuka koneksi; service berada di loopback. */
+    private const TIMEOUT_KONEKSI = 1;
+
+    private readonly string $baseUrl;
+
+    public function __construct(
+        string $baseUrl,
+        #[SensitiveParameter] private readonly ?string $token,
+    ) {
+        $this->baseUrl = rtrim($baseUrl, '/');
+    }
+
+    /**
+     * Dipakai container (lihat AppServiceProvider).
+     */
+    public static function fromConfig(): self
+    {
+        return new self(
+            (string) config('services.internal.url', 'http://127.0.0.1:8090'),
+            config('services.internal.token'),
+        );
+    }
+
+    /**
+     * True bila service hidup dan konfigurasi lengkap. Tidak pernah melempar exception.
+     */
+    public function health(): bool
+    {
+        if (! $this->terkonfigurasi()) {
+            return false;
+        }
+
+        try {
+            $response = $this->http(self::TIMEOUT_HEALTH)->accept('text/plain')->get('/health');
+        } catch (ConnectionException) {
+            return false;
+        }
+
+        return $response->ok() && trim($response->body()) === 'ok';
+    }
+
+    /**
+     * GET ke endpoint JSON service.
+     *
+     * @param  array<string, scalar>  $query
+     * @return array<string, mixed>
+     *
+     * @throws ServiceUnavailable
+     * @throws ServiceRejected
+     */
+    public function getJson(string $path, array $query, int $timeout): array
+    {
+        return $this->json($this->kirim(fn (PendingRequest $http) => $http->get($path, $query), $timeout));
+    }
+
+    /**
+     * Menjalankan request dan memetakan kegagalan ke exception domain.
+     *
+     * @param  callable(PendingRequest): Response  $request
+     *
+     * @throws ServiceUnavailable
+     * @throws ServiceRejected
+     */
+    private function kirim(callable $request, int $timeout): Response
+    {
+        if (! $this->terkonfigurasi()) {
+            throw new ServiceUnavailable('Konfigurasi service internal belum lengkap (SERVICE_URL/SERVICE_TOKEN).');
+        }
+
+        try {
+            $response = $request($this->http($timeout)->acceptJson());
+        } catch (ConnectionException $e) {
+            throw new ServiceUnavailable(previous: $e);
+        }
+
+        if ($response->serverError() || $response->status() === 408) {
+            throw new ServiceUnavailable(status: $response->status());
+        }
+
+        if ($response->clientError()) {
+            /** @var array<string, mixed> $error */
+            $error = is_array($response->json('error')) ? $response->json('error') : [];
+
+            throw new ServiceRejected(
+                status: $response->status(),
+                errorCode: is_string($error['code'] ?? null) ? $error['code'] : 'unknown',
+                message: is_string($error['message'] ?? null) ? $error['message'] : 'Permintaan ditolak service internal.',
+                fields: $this->fields($error['fields'] ?? null),
+            );
+        }
+
+        return $response;
+    }
+
+    /**
+     * @return array<string, mixed>
+     *
+     * @throws ServiceUnavailable
+     */
+    private function json(Response $response): array
+    {
+        $data = $response->json();
+
+        if (! is_array($data) || ($data !== [] && array_is_list($data))) {
+            throw new ServiceUnavailable('Respons service internal tidak sesuai kontrak.', $response->status());
+        }
+
+        /** @var array<string, mixed> $data */
+        return $data;
+    }
+
+    /**
+     * @return array<string, list<string>>
+     */
+    private function fields(mixed $fields): array
+    {
+        if (! is_array($fields)) {
+            return [];
+        }
+
+        $hasil = [];
+        foreach ($fields as $nama => $pesan) {
+            if (is_string($nama) && is_array($pesan)) {
+                $hasil[$nama] = array_values(array_filter($pesan, 'is_string'));
+            }
+        }
+
+        return $hasil;
+    }
+
+    private function http(int $timeout): PendingRequest
+    {
+        return Http::baseUrl($this->baseUrl)
+            ->withToken((string) $this->token)
+            ->timeout($timeout)
+            ->connectTimeout(min(self::TIMEOUT_KONEKSI, $timeout));
+    }
+
+    private function terkonfigurasi(): bool
+    {
+        return $this->baseUrl !== '' && $this->token !== null && $this->token !== '';
+    }
+
+    /**
+     * Token tidak ikut tampil saat objek di-dump (print_r/var_dump/dd).
+     *
+     * @return array<string, mixed>
+     */
+    public function __debugInfo(): array
+    {
+        return ['baseUrl' => $this->baseUrl, 'token' => $this->terkonfigurasi() ? '[disamarkan]' : null];
+    }
+}

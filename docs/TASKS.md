@@ -93,7 +93,7 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
 - Catatan teknis: view Blade sendiri untuk Fortify. Tidak ada data asli; seeder membuat admin dummy hanya di `local`.
 
 ## T-04a: Fondasi service (config, DB, auth token, format error)
-- Status: review
+- Status: done
 - Layanan: service
 - Branch: `feat/T-04a-fondasi-service`
 - User story: prasyarat US-21, US-22
@@ -109,15 +109,15 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
 - Catatan teknis: crate baru (`sqlx`, `secrecy`, `thiserror`, `subtle`, `time`) wajib lolos `cargo deny`.
 
 ## T-04b: `ServiceClient` dasar
-- Status: todo
+- Status: review
 - Layanan: web
 - Branch: `feat/T-04b-service-client`
 - User story: prasyarat US-13, US-20, US-21
 - Kriteria penerimaan:
-  - [ ] `App\Services\ServiceClient` memakai `config('services.internal.url'|'token')`, header Bearer, timeout per jenis panggilan (event 2 s, stats 5 s, gambar 20 s).
-  - [ ] Method `health(): bool`; exception domain `ServiceUnavailable` (koneksi gagal/timeout/5xx) dan `ServiceRejected` (4xx, membawa `code` dari body error).
-  - [ ] Token tidak pernah muncul di log/exception message.
-  - [ ] Test Pest dengan `Http::fake()`: header Authorization terkirim, 200 → true, timeout → `ServiceUnavailable`, 401/422 → `ServiceRejected` dengan code benar.
+  - [x] `App\Services\ServiceClient` memakai `config('services.internal.url'|'token')`, header Bearer, timeout per jenis panggilan (event 2 s, stats 5 s, gambar 20 s).
+  - [x] Method `health(): bool`; exception domain `ServiceUnavailable` (koneksi gagal/timeout/5xx) dan `ServiceRejected` (4xx, membawa `code` dari body error).
+  - [x] Token tidak pernah muncul di log/exception message.
+  - [x] Test Pest dengan `Http::fake()`: header Authorization terkirim, 200 → true, timeout → `ServiceUnavailable`, 401/422 → `ServiceRejected` dengan code benar.
 - Catatan teknis: method lain (`optimizeImage`, `recordEvent`, `stats`) ditambahkan di tugas pemakainya.
 
 ---
