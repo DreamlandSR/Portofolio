@@ -293,7 +293,7 @@ Target cakupan: semua kriteria penerimaan PRD punya minimal satu test otomatis, 
 
 ### CI (GitHub Actions, sudah ada; penyesuaian di tugas chore)
 - `web.yml`: PHP **8.4** (sebelumnya 8.3); langkah lain tetap.
-- `service.yml`: tambah service container MySQL 8 + `DATABASE_URL` untuk `#[sqlx::test]`; set `SQLX_OFFLINE=true` untuk kompilasi; tambah langkah `cargo sqlx prepare --check`.
+- `service.yml`: tambah service container MySQL 8 + `DATABASE_URL` untuk `#[sqlx::test]`; set `SQLX_OFFLINE=true` untuk kompilasi; tambah langkah `cargo sqlx prepare --check` (mulai T-16a, saat makro `query!` pertama dipakai).
 - `secrets.yml`: tetap (pemindai secret).
 
 ### Lingkungan

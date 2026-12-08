@@ -77,7 +77,7 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
 - Catatan teknis: Tailwind 4 dengan variant `dark` berbasis class pada `<html>`; token warna memenuhi kontras AA di dua mode.
 
 ## T-03: Login admin + 2FA + layout admin
-- Status: review
+- Status: done
 - Layanan: web
 - Branch: `feat/T-03-auth-admin`
 - User story: US-12
@@ -93,19 +93,19 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
 - Catatan teknis: view Blade sendiri untuk Fortify. Tidak ada data asli; seeder membuat admin dummy hanya di `local`.
 
 ## T-04a: Fondasi service (config, DB, auth token, format error)
-- Status: todo
+- Status: review
 - Layanan: service
 - Branch: `feat/T-04a-fondasi-service`
 - User story: prasyarat US-21, US-22
 - Kriteria penerimaan:
-  - [ ] `config.rs`: baca env; `SERVICE_TOKEN` sebagai `SecretString`; start gagal bila kosong atau < 32 karakter.
-  - [ ] `state.rs` (`AppState` berisi pool MySQL, token, batas) dan `app(state)`; `tests/health.rs` disesuaikan.
-  - [ ] SQLx (MySQL, migrasi) terpasang; folder `migrations/` + migrasi awal kosong yang reversible; `main.rs` menjalankan migrasi saat start.
-  - [ ] Middleware auth untuk semua route `/v1/*`: token salah/tidak ada → `401 {"error":{"code":"unauthorized",…}}`; perbandingan constant-time.
-  - [ ] `error.rs`: `AppError` (thiserror) → format error `openapi.yaml`; detail hanya ke log.
-  - [ ] Batas body default 64 KB; timeout request 30 detik.
-  - [ ] CI `service.yml`: service container MySQL 8, `DATABASE_URL`, `SQLX_OFFLINE=true`, langkah `cargo sqlx prepare --check`.
-  - [ ] Test: `/health` tanpa token 200; `/v1/apa-saja` tanpa token / token salah → 401; token benar ke route tak dikenal → 404.
+  - [x] `config.rs`: baca env; `SERVICE_TOKEN` sebagai `SecretString`; start gagal bila kosong atau < 32 karakter.
+  - [x] `state.rs` (`AppState` berisi pool MySQL dan token; batas gambar ditambahkan di T-08a) dan `app(state)`; `tests/health.rs` disesuaikan.
+  - [x] SQLx (MySQL, migrasi) terpasang; folder `migrations/` + migrasi awal kosong yang reversible; `main.rs` menjalankan migrasi saat start.
+  - [x] Middleware auth untuk semua route `/v1/*`: token salah/tidak ada → `401 {"error":{"code":"unauthorized",…}}`; perbandingan constant-time.
+  - [x] `error.rs`: `AppError` (thiserror) → format error `openapi.yaml`; detail hanya ke log.
+  - [x] Batas body default 64 KB; timeout request 30 detik.
+  - [x] CI `service.yml`: service container MySQL 8, `DATABASE_URL`, `SQLX_OFFLINE=true`. (Langkah `cargo sqlx prepare --check` dipindah ke T-16a, saat makro `query!` pertama dipakai.)
+  - [x] Test: `/health` tanpa token 200; `/v1/apa-saja` tanpa token / token salah → 401; token benar ke route tak dikenal → 404.
 - Catatan teknis: crate baru (`sqlx`, `secrecy`, `thiserror`, `subtle`, `time`) wajib lolos `cargo deny`.
 
 ## T-04b: `ServiceClient` dasar
@@ -286,6 +286,7 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
 - User story: US-21
 - Kriteria penerimaan:
   - [ ] Migrasi `events` dan `daily_salts` sesuai ARSITEKTUR §5.2 (reversible).
+  - [ ] `.sqlx/` di-commit (`cargo sqlx prepare`) dan CI menjalankan `cargo sqlx prepare --check` (pasang `sqlx-cli` di workflow).
   - [ ] `POST /v1/events` sesuai kontrak; validasi (`validator`) → 422 dengan `fields`.
   - [ ] `visitor_hash = HMAC-SHA256(salt_hari_ini, ip ‖ user_agent)`; salt dibuat acak bila belum ada untuk hari ini (UTC), aman dari race (insert-ignore lalu select).
   - [ ] Deteksi bot → `{"recorded": false}`; parse device/browser; referrer → host saja, referrer domain sendiri → null.
