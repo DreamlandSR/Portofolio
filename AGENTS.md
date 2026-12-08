@@ -29,6 +29,11 @@ Mewarisi aturan global perusahaan (~/.gemini/GEMINI.md). Aturan di bawah bersifa
 - Web:     `cd web; composer run dev`  (atau virtual host Laragon)
 - Service: `cd service; cargo run`  → http://127.0.0.1:8090/health
 
+## Produksi (lihat docs/ARSITEKTUR.md §12)
+- 1 VM Linux (Oracle Cloud Always Free, ARM64): Nginx + PHP-FPM + MySQL + service (systemd).
+- service bind `127.0.0.1` saja; port 8090 tidak dibuka di firewall.
+- Deploy produksi hanya lewat workflow manual dengan persetujuan; secret hanya di server.
+
 ## Git
 - Branch: `feat/T-xx-…`, `fix/T-xx-…`, `chore/…`. Jangan commit langsung ke `main`.
 - Satu tugas = satu PR. CI (`.github/workflows`) harus hijau sebelum merge.

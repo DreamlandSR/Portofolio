@@ -29,6 +29,13 @@ Mewarisi aturan global dan `../AGENTS.md`.
 - Semua endpoint selain `/health` wajib memeriksa header `Authorization: Bearer <SERVICE_TOKEN>`.
 - Konfigurasi dari env; secret disimpan sebagai `secrecy::SecretString`.
 - Endpoint baru harus sesuai `../docs/api/openapi.yaml` (perbarui kontrak dulu).
+- Format error seragam `{"error":{"code","message"}}` (lihat `openapi.yaml`).
+- `app(state: AppState)` menerima state (pool, token, batas gambar); test membangun state sendiri.
+- Test yang butuh DB memakai `#[sqlx::test]`; metadata query di `.sqlx/` di-commit
+  (`cargo sqlx prepare`) agar CI bisa kompilasi dengan `SQLX_OFFLINE=true`.
+- Kerja CPU berat (gambar) di `tokio::task::spawn_blocking` dan dibatasi semaphore; batas byte & piksel wajib.
+- Service tidak menyimpan file; IP klien tidak boleh disimpan atau di-log (hanya untuk HMAC hash harian).
+- Waktu disimpan dalam UTC.
 
 ## Larangan
 - `unsafe` (crate memakai `#![forbid(unsafe_code)]`).

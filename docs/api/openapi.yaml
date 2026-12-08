@@ -1,20 +1,23 @@
 openapi: 3.1.0
 info:
   title: Portofolio Service API
-  version: 0.1.0
-  description: Kontrak API antara web (Laravel) dan service (Rust).
+  version: 0.2.0
+  description: |
+    Kontrak API antara web (Laravel) dan service (Rust).
+    Service hanya dapat diakses dari web (bind 127.0.0.1). Semua endpoint selain
+    `/health` wajib memakai header `Authorization: Bearer <SERVICE_TOKEN>`.
+    Respons error tidak memuat detail internal.
 servers:
   - url: http://127.0.0.1:8090
-components:
-  securitySchemes:
-    serviceToken:
-      type: http
-      scheme: bearer
-      description: Token internal dari env SERVICE_TOKEN.
+    description: Lokal / produksi (hanya loopback)
+security:
+  - serviceToken: []
+
 paths:
   /health:
     get:
       summary: Cek status layanan
+      operationId: health
       security: []
       responses:
         '200':
@@ -24,3 +27,366 @@ paths:
               schema:
                 type: string
                 example: ok
+
+  /v1/events:
+    post:
+      summary: Catat event kunjungan halaman atau unduhan CV
+      description: |
+        Dipanggil web setelah respons terkirim (`defer()`). IP dan User-Agent hanya dipakai
+        untuk menghitung `visitor_hash` (HMAC-SHA256 dengan salt harian) dan deteksi
+        perangkat/bot; IP tidak disimpan maupun di-log. Event dari bot dikenali lalu diabaikan
+        dengan `recorded: false`.
+      operationId: recordEvent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventInput'
+            example:
+              kind: pageview
+              path: /proyek/contoh-otomasi-test-login
+              referrer: https://www.linkedin.com/feed/
+              user_agent: Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36
+              ip: 203.0.113.10
+      responses:
+        '202':
+          description: Event diterima
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [recorded]
+                properties:
+                  recorded:
+                    type: boolean
+                    description: false bila event diabaikan (mis. bot)
+              example:
+                recorded: true
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /v1/stats:
+    get:
+      summary: Statistik agregat untuk dashboard admin
+      description: |
+        Semua tanggal dalam UTC dan inklusif. Rentang maksimum 400 hari.
+        `unique_visitors` untuk periode week/month adalah jumlah pengunjung unik harian
+        (salt berganti tiap hari, sehingga pengunjung tidak bisa dikaitkan antarhari).
+      operationId: getStats
+      parameters:
+        - name: from
+          in: query
+          required: true
+          schema: { type: string, format: date }
+          example: '2026-11-09'
+        - name: to
+          in: query
+          required: true
+          schema: { type: string, format: date }
+          example: '2026-12-08'
+        - name: interval
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [day, week, month]
+            default: day
+        - name: limit
+          in: query
+          required: false
+          description: Jumlah baris untuk daftar teratas (halaman, referrer, browser, negara)
+          schema: { type: integer, minimum: 1, maximum: 50, default: 10 }
+      responses:
+        '200':
+          description: Statistik
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Stats'
+              example:
+                range: { from: '2026-12-01', to: '2026-12-03', interval: day }
+                summary: { pageviews: 120, unique_visitors: 45, cv_downloads: 3 }
+                timeseries:
+                  - { period: '2026-12-01', pageviews: 40, unique_visitors: 15 }
+                  - { period: '2026-12-02', pageviews: 35, unique_visitors: 14 }
+                  - { period: '2026-12-03', pageviews: 45, unique_visitors: 16 }
+                top_pages:
+                  - { path: /, pageviews: 50 }
+                  - { path: /proyek, pageviews: 30 }
+                referrers:
+                  - { host: www.linkedin.com, pageviews: 20 }
+                  - { host: null, pageviews: 70 }
+                devices:
+                  - { device: mobile, pageviews: 80 }
+                  - { device: desktop, pageviews: 40 }
+                browsers:
+                  - { browser: Chrome, pageviews: 90 }
+                  - { browser: Safari, pageviews: 30 }
+                countries: []
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /v1/images/optimize:
+    post:
+      summary: Optimasi gambar menjadi WebP + thumbnail
+      description: |
+        Proses sinkron. Orientasi EXIF diterapkan, lalu semua metadata (termasuk GPS) dibuang.
+        Gambar tidak pernah diperbesar: bila lebar sumber lebih kecil dari target, lebar sumber dipakai.
+        Rasio aspek dipertahankan. Service tidak menyimpan file apa pun.
+        Batas: 6 MB (IMAGE_MAX_BYTES) dan 40 megapiksel (IMAGE_MAX_PIXELS).
+      operationId: optimizeImage
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: JPEG, PNG, atau WebP (dideteksi dari isi file, bukan nama/ekstensi)
+                max_width:
+                  type: integer
+                  minimum: 320
+                  maximum: 2560
+                  default: 1600
+                thumb_width:
+                  type: integer
+                  minimum: 120
+                  maximum: 800
+                  default: 480
+            encoding:
+              file:
+                contentType: image/jpeg, image/png, image/webp
+      responses:
+        '200':
+          description: Gambar berhasil dioptimasi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OptimizedImage'
+              example:
+                full: { format: webp, width: 1600, height: 900, size_bytes: 184320, data_base64: UklGR... }
+                thumb: { format: webp, width: 480, height: 270, size_bytes: 21504, data_base64: UklGR... }
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '413':
+          description: File melebihi batas ukuran
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: { code: payload_too_large, message: Ukuran file melebihi batas. } }
+        '415':
+          description: Format tidak didukung atau file bukan gambar valid
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: { code: unsupported_media_type, message: Format gambar tidak didukung atau file rusak. } }
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '503':
+          description: Service sedang sibuk memproses gambar lain
+          headers:
+            Retry-After:
+              schema: { type: integer }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: { code: busy, message: Service sedang sibuk, coba lagi. } }
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  securitySchemes:
+    serviceToken:
+      type: http
+      scheme: bearer
+      description: Token internal dari env SERVICE_TOKEN (minimal 32 karakter).
+
+  schemas:
+    EventInput:
+      type: object
+      required: [kind, path, user_agent, ip]
+      additionalProperties: false
+      properties:
+        kind:
+          type: string
+          enum: [pageview, cv_download]
+        path:
+          type: string
+          description: Path halaman, diawali "/", tanpa query string dan fragmen
+          pattern: '^/[^?#]*$'
+          maxLength: 255
+        referrer:
+          type: [string, 'null']
+          description: URL referrer lengkap; service hanya menyimpan host-nya dan membuang referrer dari domain sendiri
+          maxLength: 2048
+        user_agent:
+          type: string
+          maxLength: 512
+        ip:
+          type: string
+          description: IPv4 atau IPv6 klien (hanya untuk hash, tidak disimpan)
+          oneOf:
+            - format: ipv4
+            - format: ipv6
+        occurred_at:
+          type: string
+          format: date-time
+          description: Opsional; default waktu service menerima event
+
+    Stats:
+      type: object
+      required: [range, summary, timeseries, top_pages, referrers, devices, browsers, countries]
+      properties:
+        range:
+          type: object
+          required: [from, to, interval]
+          properties:
+            from: { type: string, format: date }
+            to: { type: string, format: date }
+            interval: { type: string, enum: [day, week, month] }
+        summary:
+          type: object
+          required: [pageviews, unique_visitors, cv_downloads]
+          properties:
+            pageviews: { type: integer, minimum: 0 }
+            unique_visitors: { type: integer, minimum: 0 }
+            cv_downloads: { type: integer, minimum: 0 }
+        timeseries:
+          type: array
+          description: Satu baris per periode dalam rentang, termasuk periode bernilai 0
+          items:
+            type: object
+            required: [period, pageviews, unique_visitors]
+            properties:
+              period:
+                type: string
+                format: date
+                description: Tanggal awal periode (Senin untuk week, tanggal 1 untuk month)
+              pageviews: { type: integer, minimum: 0 }
+              unique_visitors: { type: integer, minimum: 0 }
+        top_pages:
+          type: array
+          items:
+            type: object
+            required: [path, pageviews]
+            properties:
+              path: { type: string }
+              pageviews: { type: integer, minimum: 0 }
+        referrers:
+          type: array
+          items:
+            type: object
+            required: [host, pageviews]
+            properties:
+              host:
+                type: [string, 'null']
+                description: null = langsung/tidak diketahui
+              pageviews: { type: integer, minimum: 0 }
+        devices:
+          type: array
+          items:
+            type: object
+            required: [device, pageviews]
+            properties:
+              device: { type: string, enum: [desktop, mobile, tablet, other] }
+              pageviews: { type: integer, minimum: 0 }
+        browsers:
+          type: array
+          items:
+            type: object
+            required: [browser, pageviews]
+            properties:
+              browser: { type: string }
+              pageviews: { type: integer, minimum: 0 }
+        countries:
+          type: array
+          description: Kosong bila GeoIP tidak aktif (ditunda setelah MVP)
+          items:
+            type: object
+            required: [country, pageviews]
+            properties:
+              country: { type: string, description: Kode ISO 3166-1 alpha-2 }
+              pageviews: { type: integer, minimum: 0 }
+
+    ImageVariant:
+      type: object
+      required: [format, width, height, size_bytes, data_base64]
+      properties:
+        format: { type: string, enum: [webp] }
+        width: { type: integer, minimum: 1 }
+        height: { type: integer, minimum: 1 }
+        size_bytes: { type: integer, minimum: 1 }
+        data_base64:
+          type: string
+          contentEncoding: base64
+
+    OptimizedImage:
+      type: object
+      required: [full, thumb]
+      properties:
+        full: { $ref: '#/components/schemas/ImageVariant' }
+        thumb: { $ref: '#/components/schemas/ImageVariant' }
+
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum:
+                - unauthorized
+                - validation_failed
+                - payload_too_large
+                - unsupported_media_type
+                - busy
+                - internal_error
+            message:
+              type: string
+            fields:
+              type: object
+              description: Hanya untuk validation_failed; nama field → daftar pesan
+              additionalProperties:
+                type: array
+                items: { type: string }
+
+  responses:
+    Unauthorized:
+      description: Token tidak ada atau salah
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: { code: unauthorized, message: Tidak diizinkan. } }
+    ValidationFailed:
+      description: Input tidak valid
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            error:
+              code: validation_failed
+              message: Input tidak valid.
+              fields:
+                path: [Harus diawali "/".]
+    InternalError:
+      description: Kesalahan internal (detail hanya di log service)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: { code: internal_error, message: Terjadi kesalahan. } }

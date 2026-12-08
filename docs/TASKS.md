@@ -1,3 +1,375 @@
 # Daftar Tugas: Portofolio
+Versi: 0.1 · Tanggal: 2026-12-08 · Mengacu: `docs/PRD.md` v0.1, `docs/ARSITEKTUR.md` v0.1
 
-> Akan diisi melalui skill `alur-pembuatan-website` (Fase 3).
+Aturan:
+- Satu tugas = satu branch = satu PR. Branch: `feat/T-xx-…`, `fix/T-xx-…`, `chore/T-xx-…`.
+- Tugas dua layanan dipecah: `T-xxa` (service) dikerjakan & di-merge **sebelum** `T-xxb` (web).
+- Setiap tugas bisa diuji sendiri: test otomatis (Pest / `cargo test`) memakai data factory/fixture
+  dan `Http::fake()` untuk service, sehingga tidak bergantung pada tugas yang belum dikerjakan.
+- Pemeriksaan wajib sebelum `review`: web → `pint --test`, `phpstan`, `pest`, `npm run build`;
+  service → `cargo fmt --check`, `clippy -D warnings`, `cargo test`, `cargo deny check`.
+- Dependensi baru diverifikasi (ada di registri, aktif, lolos audit) di tugas yang pertama memakainya.
+
+## Peta urutan
+
+| Fase | Tugas | Layanan | Bergantung pada |
+|---|---|---|---|
+| Fondasi | T-01 Standarisasi repo (PHP 8.4, README, lint OpenAPI) | repo | – |
+| | T-02 Layout publik, tema, header keamanan, Kebijakan Privasi | web | T-01 |
+| | T-03 Login admin + 2FA + layout admin | web | T-02 |
+| | T-04a Fondasi service: config, DB, auth token, format error | service | T-01 |
+| | T-04b `ServiceClient` dasar | web | T-04a, T-01 |
+| Konten inti | T-05 Profil, keahlian, `MarkdownRenderer` | web | T-03 |
+| | T-06 Pengalaman & pendidikan | web | T-03, T-05 |
+| | T-07 Kelola CV + unduh CV | web | T-03, T-05 |
+| | T-08a Endpoint optimasi gambar | service | T-04a |
+| | T-08b `MediaService` + foto profil | web | T-08a, T-04b, T-05 |
+| | T-09 Kelola proyek + screenshot | web | T-08b |
+| | T-10 Halaman proyek publik (daftar, filter, detail) | web | T-09, T-02 |
+| | T-11 Beranda & Tentang | web | T-05, T-06, T-07, T-10 |
+| | T-12 Kelola blog (artikel, kategori, tag, pratinjau) | web | T-08b |
+| | T-13 Blog publik + RSS | web | T-12 |
+| Pendukung | T-14 Form kontak publik | web | T-02, T-05 |
+| | T-15 Kotak masuk pesan + notifikasi email + retensi | web | T-14, T-03 |
+| | T-16a Endpoint pencatatan event | service | T-04a |
+| | T-16b Middleware kunjungan + event unduh CV | web | T-16a, T-04b, T-07 |
+| | T-17a Endpoint statistik | service | T-16a |
+| | T-17b Dashboard statistik admin | web | T-17a, T-03 |
+| Polish & rilis | T-18 SEO lengkap: Open Graph, JSON-LD, sitemap, robots | web | T-10, T-13 |
+| | T-19 Audit aksesibilitas & performa | web | semua tugas web |
+| | T-20 Infrastruktur staging/produksi & deploy | repo | semua |
+
+Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dikerjakan beriringan dengan web (T-02 → T-03 → T-05 …).
+
+---
+
+## Fondasi
+
+## T-01: Standarisasi repo (PHP 8.4, README, lint OpenAPI)
+- Status: todo
+- Layanan: repo (web config + CI)
+- Branch: `chore/T-01-standarisasi-repo`
+- User story: – (asumsi PRD A-05)
+- Kriteria penerimaan:
+  - [ ] `web/composer.json` → `"php": "^8.4"`; `composer.lock` diperbarui; `web/AGENTS.md` menyebut PHP 8.4.
+  - [ ] `.github/workflows/web.yml` memakai PHP 8.4 dan tetap hijau.
+  - [ ] README menyebut port service `8090` (bukan 8080).
+  - [ ] Workflow CI baru (atau langkah di workflow yang ada) menjalankan lint `docs/api/openapi.yaml` (mis. Redocly CLI) dan lolos.
+  - [ ] Semua pemeriksaan web & service lolos.
+- Catatan teknis: tidak ada perubahan perilaku aplikasi. Keputusan memasang Laravel Boost (instruksi di `web/CLAUDE.md`) ditanyakan ke pemilik, bukan bagian tugas ini.
+
+## T-02: Layout publik, tema gelap/terang, header keamanan, Kebijakan Privasi
+- Status: todo
+- Layanan: web
+- Branch: `feat/T-02-layout-publik`
+- User story: US-09, US-11, sebagian US-10
+- Kriteria penerimaan:
+  - [ ] Layout `layouts/public` dengan header (nav ke Beranda, Tentang, Proyek, Blog, Kontak), footer (tautan Kebijakan Privasi), tautan "lompat ke konten", landmark semantik.
+  - [ ] Menu mobile dapat dibuka/ditutup dengan keyboard (`aria-expanded` benar); layout benar di 360 px.
+  - [ ] Toggle tema: default `prefers-color-scheme`, pilihan disimpan di `localStorage`, tanpa FOUC (skrip inline ber-nonce di `<head>`).
+  - [ ] Komponen `<x-seo>` dasar: `<title>`, meta description, canonical (dipakai semua halaman publik selanjutnya).
+  - [ ] Middleware `SecurityHeaders`: CSP dengan nonce, `X-Content-Type-Options`, `Referrer-Policy`, `frame-ancestors 'none'`, `Permissions-Policy`.
+  - [ ] Halaman `/kebijakan-privasi` (konten statis sesuai PRD US-11: data kontak, retensi 12 bulan, statistik tanpa cookie & tanpa IP).
+  - [ ] Route sementara `/` menampilkan placeholder agar layout bisa diuji (diganti di T-11).
+  - [ ] Test Pest: halaman privasi 200 + berisi kata kunci retensi; header keamanan ada; nonce CSP sama dengan nonce skrip.
+- Catatan teknis: Tailwind 4 dengan variant `dark` berbasis class pada `<html>`; token warna memenuhi kontras AA di dua mode.
+
+## T-03: Login admin + 2FA + layout admin
+- Status: todo
+- Layanan: web
+- Branch: `feat/T-03-auth-admin`
+- User story: US-12
+- Kriteria penerimaan:
+  - [ ] Pasang Laravel Fortify (verifikasi kompatibel Laravel 13); fitur registrasi, reset password via email, verifikasi email **dimatikan**; prefix route `admin`.
+  - [ ] Migrasi menambah `users.is_admin`; Gate `admin`; perintah `php artisan admin:create` (interaktif, password disembunyikan, validasi panjang ≥ 12).
+  - [ ] Login: rate limit 5/menit per email+IP; pesan gagal generik; session diregenerasi; logout menghapus session.
+  - [ ] 2FA TOTP: aktifkan (QR + konfirmasi kode), kode pemulihan (lihat/regenerasi butuh `password.confirm`), challenge saat login, rate limit challenge.
+  - [ ] Middleware `EnsureTwoFactorEnabled`: admin tanpa 2FA terkonfirmasi hanya bisa membuka `/admin/keamanan` dan logout.
+  - [ ] Halaman `/admin/keamanan`: ganti password (wajib password lama), kelola 2FA.
+  - [ ] Layout admin (sidebar/nav responsif, `X-Robots-Tag: noindex`) + halaman `/admin` placeholder.
+  - [ ] Test Pest: tamu → redirect login; registrasi 404; login sukses/gagal; throttle; alur 2FA (pakai `Google2FA` untuk membuat kode di test); user non-admin ditolak 403; `admin:create`.
+- Catatan teknis: view Blade sendiri untuk Fortify. Tidak ada data asli; seeder membuat admin dummy hanya di `local`.
+
+## T-04a: Fondasi service (config, DB, auth token, format error)
+- Status: todo
+- Layanan: service
+- Branch: `feat/T-04a-fondasi-service`
+- User story: prasyarat US-21, US-22
+- Kriteria penerimaan:
+  - [ ] `config.rs`: baca env; `SERVICE_TOKEN` sebagai `SecretString`; start gagal bila kosong atau < 32 karakter.
+  - [ ] `state.rs` (`AppState` berisi pool MySQL, token, batas) dan `app(state)`; `tests/health.rs` disesuaikan.
+  - [ ] SQLx (MySQL, migrasi) terpasang; folder `migrations/` + migrasi awal kosong yang reversible; `main.rs` menjalankan migrasi saat start.
+  - [ ] Middleware auth untuk semua route `/v1/*`: token salah/tidak ada → `401 {"error":{"code":"unauthorized",…}}`; perbandingan constant-time.
+  - [ ] `error.rs`: `AppError` (thiserror) → format error `openapi.yaml`; detail hanya ke log.
+  - [ ] Batas body default 64 KB; timeout request 30 detik.
+  - [ ] CI `service.yml`: service container MySQL 8, `DATABASE_URL`, `SQLX_OFFLINE=true`, langkah `cargo sqlx prepare --check`.
+  - [ ] Test: `/health` tanpa token 200; `/v1/apa-saja` tanpa token / token salah → 401; token benar ke route tak dikenal → 404.
+- Catatan teknis: crate baru (`sqlx`, `secrecy`, `thiserror`, `subtle`, `time`) wajib lolos `cargo deny`.
+
+## T-04b: `ServiceClient` dasar
+- Status: todo
+- Layanan: web
+- Branch: `feat/T-04b-service-client`
+- User story: prasyarat US-13, US-20, US-21
+- Kriteria penerimaan:
+  - [ ] `App\Services\ServiceClient` memakai `config('services.internal.url'|'token')`, header Bearer, timeout per jenis panggilan (event 2 s, stats 5 s, gambar 20 s).
+  - [ ] Method `health(): bool`; exception domain `ServiceUnavailable` (koneksi gagal/timeout/5xx) dan `ServiceRejected` (4xx, membawa `code` dari body error).
+  - [ ] Token tidak pernah muncul di log/exception message.
+  - [ ] Test Pest dengan `Http::fake()`: header Authorization terkirim, 200 → true, timeout → `ServiceUnavailable`, 401/422 → `ServiceRejected` dengan code benar.
+- Catatan teknis: method lain (`optimizeImage`, `recordEvent`, `stats`) ditambahkan di tugas pemakainya.
+
+---
+
+## Konten inti
+
+## T-05: Profil, keahlian, dan `MarkdownRenderer`
+- Status: todo
+- Layanan: web
+- Branch: `feat/T-05-profil-keahlian`
+- User story: US-15, US-18 (tanpa foto)
+- Kriteria penerimaan:
+  - [ ] `MarkdownRenderer` (CommonMark `html_input=strip`, `allow_unsafe_links=false`, highlight sintaks server-side); test unit: `<script>`, `<img onerror>`, `[x](javascript:…)` tidak lolos; blok kode ber-highlight.
+  - [ ] Migrasi + model `Profile` (1 baris), `Skill` (enum `SkillGroup`), factory, seeder dummy.
+  - [ ] Admin `/admin/profil` (GET/PUT): field sesuai PRD; URL LinkedIn/GitHub tervalidasi; `bio_html` dirender saat simpan.
+  - [ ] Admin `/admin/keahlian` CRUD: nama, slug unik, kelompok, level 1–5 opsional, utama, urutan.
+  - [ ] Form Request + Policy + `Gate::authorize` di setiap aksi; test akses tamu/non-admin ditolak.
+  - [ ] Test Pest CRUD sukses & validasi gagal.
+- Catatan teknis: verifikasi paket highlight (`tempest/highlight` atau alternatif) di tugas ini.
+
+## T-06: Pengalaman & pendidikan
+- Status: todo
+- Layanan: web
+- Branch: `feat/T-06-pengalaman-pendidikan`
+- User story: US-16
+- Kriteria penerimaan:
+  - [ ] Migrasi + model + factory `Experience`, `Education`.
+  - [ ] Admin `/admin/pengalaman` dan `/admin/pendidikan` CRUD; `ended_on` kosong = "sekarang"; validasi selesai ≥ mulai.
+  - [ ] Deskripsi pengalaman dirender lewat `MarkdownRenderer`.
+  - [ ] Form Request + Policy; test CRUD, validasi tanggal, otorisasi.
+
+## T-07: Kelola CV + unduh CV
+- Status: todo
+- Layanan: web
+- Branch: `feat/T-07-cv`
+- User story: US-17, sebagian US-02
+- Kriteria penerimaan:
+  - [ ] Migrasi + model `CvFile`; `CvService` menjaga tepat satu CV aktif (transaksi).
+  - [ ] Admin `/admin/cv`: upload PDF (validasi `mimes:pdf` + MIME sniffing, maks. 5 MB), riwayat, jadikan aktif, hapus (file ikut terhapus).
+  - [ ] File disimpan dengan nama acak di disk privat (`local`), bukan `public`.
+  - [ ] Publik `GET /cv/unduh` mengirim CV aktif sebagai `CV-<Nama-Profil>.pdf`; 404 bila tidak ada CV.
+  - [ ] Test: upload non-PDF ditolak, aktif hanya satu, unduhan berheader `Content-Disposition` benar, 404 tanpa CV.
+- Catatan teknis: pencatatan event unduhan ditambahkan di T-16b.
+
+## T-08a: Endpoint optimasi gambar
+- Status: todo
+- Layanan: service
+- Branch: `feat/T-08a-optimasi-gambar`
+- User story: US-22
+- Kriteria penerimaan:
+  - [ ] `POST /v1/images/optimize` sesuai `openapi.yaml` (multipart `file`, `max_width`, `thumb_width`).
+  - [ ] Format dideteksi dari isi file (JPEG/PNG/WebP); lainnya/rusak → 415; > `IMAGE_MAX_BYTES` → 413; > `IMAGE_MAX_PIXELS` → 415/413 tanpa men-decode penuh.
+  - [ ] Orientasi EXIF diterapkan; output WebP lossy (`IMAGE_WEBP_QUALITY`) tanpa metadata; rasio dipertahankan; tidak upscale.
+  - [ ] Semaphore `IMAGE_CONCURRENCY`; antrean penuh → 503 + `Retry-After`; proses di `spawn_blocking`.
+  - [ ] Test dengan fixture (JPG berorientasi EXIF + GPS, PNG transparan, WebP, file teks, file rusak, gambar kecil < 480 px): ukuran keluaran benar, EXIF/GPS hilang, error code sesuai.
+- Catatan teknis: crate `image`, `webp`, `base64`; periksa lisensi libwebp di `deny.toml`. Uji build di Windows (MSVC) dan Linux.
+
+## T-08b: `MediaService` + foto profil
+- Status: todo
+- Layanan: web
+- Branch: `feat/T-08b-media-service`
+- User story: US-18 (foto), prasyarat US-13, US-14
+- Kriteria penerimaan:
+  - [ ] `ServiceClient::optimizeImage()` sesuai kontrak.
+  - [ ] Migrasi + model `Media` (polimorfik, enum `MediaCollection`).
+  - [ ] `MediaService`: validasi (`mimes:jpg,jpeg,png,webp`, maks. 5 MB), kirim ke service, simpan `full`+`thumb` dengan nama UUID di disk `public`, buat baris `Media`; hapus media → hapus kedua file.
+  - [ ] Service gagal/tidak tersedia → pesan error jelas ke admin, tidak ada file/baris setengah jadi.
+  - [ ] Upload foto profil di `/admin/profil` dengan teks `alt` wajib.
+  - [ ] Test Pest dengan `Http::fake()` (respons contoh dari `openapi.yaml`): file tersimpan, baris dibuat; 503/timeout → error tanpa sisa file; hapus media menghapus file (`Storage::fake`).
+
+## T-09: Kelola proyek + screenshot
+- Status: todo
+- Layanan: web
+- Branch: `feat/T-09-kelola-proyek`
+- User story: US-13
+- Kriteria penerimaan:
+  - [ ] Migrasi + model `Project` (enum `ProjectType`, `PublishStatus`), pivot `project_skill`, factory.
+  - [ ] Admin `/admin/proyek` CRUD sesuai field PRD; slug otomatis & unik, bisa diubah; URL demo/repo tervalidasi; `published_at` terisi saat pertama terbit.
+  - [ ] Teknologi dipilih dari daftar keahlian (multi-pilih).
+  - [ ] Screenshot: upload lewat `MediaService` (maks. 8, `alt` wajib), ubah urutan, pilih sampul, ubah alt, hapus.
+  - [ ] Hapus proyek → semua media & file ikut terhapus.
+  - [ ] Form Request + Policy; test CRUD, batas 8 gambar, slug unik, otorisasi.
+
+## T-10: Halaman proyek publik (daftar, filter, detail)
+- Status: todo
+- Layanan: web
+- Branch: `feat/T-10-proyek-publik`
+- User story: US-03, US-04
+- Kriteria penerimaan:
+  - [ ] `GET /proyek`: hanya proyek terbit; kartu berisi thumbnail, judul, ringkasan, jenis, teknologi; paginasi 12.
+  - [ ] Filter `jenis` dan `teknologi[]` lewat form GET (berfungsi tanpa JS), tersimpan di query string; nilai tidak valid diabaikan; state kosong "tidak ada proyek".
+  - [ ] `GET /proyek/{slug}`: deskripsi, peran, tech stack, galeri (WebP, `alt`, `width`/`height`, lazy-load di luar layar pertama), link demo & repo (`rel="noopener noreferrer"`, `target` bila eksternal).
+  - [ ] Draf/slug tidak ada → 404.
+  - [ ] Test: draf tidak tampil di daftar/detail, kombinasi filter benar, paginasi, N+1 dicegah (eager load; uji jumlah query).
+  - [ ] Cek manual 360 px & keyboard pada filter.
+
+## T-11: Beranda & Tentang
+- Status: todo
+- Layanan: web
+- Branch: `feat/T-11-beranda-tentang`
+- User story: US-01, US-02
+- Kriteria penerimaan:
+  - [ ] Beranda: nama, headline, intro, foto, keahlian utama (maks. 8), proyek unggulan (maks. 6, sesuai urutan), CTA ke Kontak; bagian kosong disembunyikan.
+  - [ ] Tentang: bio, pengalaman (terbaru dulu, "sekarang" untuk yang berjalan), pendidikan, tech stack per kelompok, tombol unduh CV (hanya bila ada CV aktif).
+  - [ ] Tanpa data profil, halaman tetap 200 dengan konten default yang wajar.
+  - [ ] Test: tiap bagian tampil/tersembunyi sesuai data; urutan benar.
+
+## T-12: Kelola blog (artikel, kategori, tag, pratinjau)
+- Status: todo
+- Layanan: web
+- Branch: `feat/T-12-kelola-blog`
+- User story: US-14
+- Kriteria penerimaan:
+  - [ ] Migrasi + model `Category`, `Tag`, `Post`, pivot `post_tag`, factory.
+  - [ ] Admin CRUD kategori & tag (kategori terpakai tidak bisa dihapus, pesan jelas).
+  - [ ] Admin CRUD artikel: field sesuai PRD, Markdown → `body_html`, `reading_minutes` dihitung, `published_at` saat pertama terbit, sampul opsional via `MediaService`.
+  - [ ] `POST /admin/markdown/pratinjau` (CSRF, admin saja, throttle) mengembalikan HTML tersanitasi; tab pratinjau di form.
+  - [ ] Form Request + Policy; test CRUD, penghapusan kategori terpakai ditolak, pratinjau tersanitasi, otorisasi.
+
+## T-13: Blog publik + RSS
+- Status: todo
+- Layanan: web
+- Branch: `feat/T-13-blog-publik`
+- User story: US-05, US-06, US-07
+- Kriteria penerimaan:
+  - [ ] `/blog` (paginasi 10, terbaru dulu), `/blog/kategori/{slug}`, `/blog/tag/{slug}`, `/blog/{slug}`.
+  - [ ] Detail: judul, tanggal, waktu baca, kategori, tag; blok kode bisa digulir horizontal di 360 px.
+  - [ ] Draf tidak muncul di mana pun; slug tidak ada → 404.
+  - [ ] `/feed`: RSS 2.0 valid, 20 artikel terbit terbaru; `<link rel="alternate">` di halaman blog.
+  - [ ] Test: draf tersembunyi, filter kategori/tag, struktur XML RSS valid (parse dengan `simplexml`), escape judul di XML.
+
+---
+
+## Fitur pendukung
+
+## T-14: Form kontak publik
+- Status: todo
+- Layanan: web
+- Branch: `feat/T-14-form-kontak`
+- User story: US-08
+- Kriteria penerimaan:
+  - [ ] Migrasi + model `ContactMessage` (name, email, message cast `encrypted`).
+  - [ ] `GET/POST /kontak` dengan `ContactRequest` (nama ≤ 100, email valid ≤ 150, pesan 10–5000).
+  - [ ] Honeypot: terisi → respons sukses palsu, tidak disimpan. Rate limit `contact` 3/10 menit/IP.
+  - [ ] Error per field terhubung ke input (`aria-describedby`, `aria-invalid`); pesan sukses diumumkan (`role="status"`).
+  - [ ] Teks persetujuan + tautan Kebijakan Privasi; tautan LinkedIn/GitHub/email dari profil.
+  - [ ] Data pribadi tidak ditulis ke log.
+  - [ ] Test: sukses tersimpan terenkripsi (nilai mentah di DB ≠ plaintext), validasi, honeypot, throttle ke-4 → 429.
+
+## T-15: Kotak masuk pesan + notifikasi email + retensi
+- Status: todo
+- Layanan: web
+- Branch: `feat/T-15-kotak-masuk`
+- User story: US-19
+- Kriteria penerimaan:
+  - [ ] Admin `/admin/pesan`: daftar terbaru dulu + penanda belum dibaca, jumlah belum dibaca di menu; detail (otomatis dibaca); tandai dibaca/belum; hapus dengan konfirmasi.
+  - [ ] Notifikasi `NewContactMessage` (queued, database queue) ke `ADMIN_NOTIFY_EMAIL`: nama pengirim, cuplikan, tautan ke panel. Gagal kirim tidak menghapus pesan.
+  - [ ] Konfigurasi mailer `resend`/`smtp`/`log` lewat env; `.env.example` diperbarui (tanpa nilai asli).
+  - [ ] `ContactMessage` memakai `MassPrunable` (> 12 bulan); `model:prune` dijadwalkan harian di `routes/console.php`.
+  - [ ] Test: `Notification::fake` terkirim saat pesan dibuat; prune menghapus pesan > 12 bulan dan menyisakan yang lebih baru; otorisasi.
+
+## T-16a: Endpoint pencatatan event
+- Status: todo
+- Layanan: service
+- Branch: `feat/T-16a-event-kunjungan`
+- User story: US-21
+- Kriteria penerimaan:
+  - [ ] Migrasi `events` dan `daily_salts` sesuai ARSITEKTUR §5.2 (reversible).
+  - [ ] `POST /v1/events` sesuai kontrak; validasi (`validator`) → 422 dengan `fields`.
+  - [ ] `visitor_hash = HMAC-SHA256(salt_hari_ini, ip ‖ user_agent)`; salt dibuat acak bila belum ada untuk hari ini (UTC), aman dari race (insert-ignore lalu select).
+  - [ ] Deteksi bot → `{"recorded": false}`; parse device/browser; referrer → host saja, referrer domain sendiri → null.
+  - [ ] IP tidak tersimpan di tabel mana pun dan tidak muncul di log (uji dengan capture `tracing`).
+  - [ ] Tugas retensi harian: hapus event > `EVENTS_RETENTION_DAYS` dan salt selain hari ini.
+  - [ ] Test: unit hash/UA/referrer; integrasi `#[sqlx::test]`: event tersimpan, bot diabaikan, dua event IP+UA sama di hari sama → hash sama, beda hari → beda; retensi.
+
+## T-16b: Middleware kunjungan + event unduh CV
+- Status: todo
+- Layanan: web
+- Branch: `feat/T-16b-catat-kunjungan`
+- User story: US-21, US-02
+- Kriteria penerimaan:
+  - [ ] `ServiceClient::recordEvent()` sesuai kontrak.
+  - [ ] Middleware `RecordPageView` di grup route publik: hanya GET dengan respons 200 HTML; tidak untuk `/admin`, `/feed`, `/sitemap.xml`, `/robots.txt`, aset; dikirim lewat `defer()`; path tanpa query string.
+  - [ ] `/cv/unduh` mengirim event `cv_download` (bukan `pageview`).
+  - [ ] Service mati/timeout → halaman tetap 200, error dicatat ke log tanpa IP/UA.
+  - [ ] `TrustProxies` dikonfigurasi agar IP klien benar di belakang Nginx.
+  - [ ] Test dengan `Http::fake()`: event terkirim dengan payload benar, tidak terkirim untuk admin/404/feed, service error tidak memengaruhi respons.
+
+## T-17a: Endpoint statistik
+- Status: todo
+- Layanan: service
+- Branch: `feat/T-17a-statistik`
+- User story: US-20
+- Kriteria penerimaan:
+  - [ ] `GET /v1/stats` sesuai kontrak: `summary`, `timeseries` (periode bernilai 0 tetap ada; week mulai Senin, month tanggal 1), `top_pages`, `referrers`, `devices`, `browsers`, `countries` (kosong).
+  - [ ] Validasi: `from ≤ to`, rentang ≤ 400 hari, `limit` 1–50 → 422 bila salah.
+  - [ ] Unique visitors per periode = jumlah unik harian.
+  - [ ] Test `#[sqlx::test]` dengan data seed: angka agregat tepat untuk day/week/month, batas rentang, limit.
+  - [ ] Query < 200 ms untuk 1 juta baris (diukur manual, dicatat di PR).
+
+## T-17b: Dashboard statistik admin
+- Status: todo
+- Layanan: web
+- Branch: `feat/T-17b-dashboard`
+- User story: US-20
+- Kriteria penerimaan:
+  - [ ] `ServiceClient::stats()` + `StatsService`; `/admin?rentang=7h|30h|12b` (default 30h; 12b memakai interval month).
+  - [ ] Kartu ringkasan (kunjungan, pengunjung unik, unduhan CV), grafik SVG deret waktu + tabel data, top halaman, referrer, device, browser; bagian negara disembunyikan bila kosong.
+  - [ ] Catatan penjelasan definisi "pengunjung unik".
+  - [ ] Service tidak tersedia → dashboard tetap 200 dengan pesan "statistik sedang tidak tersedia".
+  - [ ] Grafik aksesibel (`role="img"` + `<title>`, tabel data sebagai alternatif).
+  - [ ] Test dengan `Http::fake()` (contoh dari `openapi.yaml`): angka tampil, rentang tak valid → default, service 503 → pesan.
+
+---
+
+## Polish & rilis
+
+## T-18: SEO lengkap (Open Graph, JSON-LD, sitemap, robots)
+- Status: todo
+- Layanan: web
+- Branch: `feat/T-18-seo`
+- User story: US-10
+- Kriteria penerimaan:
+  - [ ] `<x-seo>` dilengkapi Open Graph + Twitter Card; proyek/artikel memakai gambar sampul, lainnya gambar default.
+  - [ ] JSON-LD `Person` (Beranda/Tentang) dan `BlogPosting` (artikel), di-escape dengan benar.
+  - [ ] `/sitemap.xml`: halaman statis + proyek & artikel terbit dengan `lastmod`; tanpa draf.
+  - [ ] `/robots.txt`: izinkan publik, blokir `/admin`, sertakan URL sitemap dari `APP_URL`.
+  - [ ] Setiap halaman publik punya title & description unik.
+  - [ ] Test: sitemap valid XML & tanpa draf; robots berisi `Disallow: /admin`; meta OG ada di detail proyek/artikel.
+
+## T-19: Audit aksesibilitas & performa
+- Status: todo
+- Layanan: web
+- Branch: `fix/T-19-a11y-performa`
+- User story: KPI Lighthouse, kebutuhan non-fungsional PRD §6
+- Kriteria penerimaan:
+  - [ ] Lighthouse mobile ≥ 90 (4 kategori) di Beranda, `/proyek`, detail proyek, detail artikel (data dummy realistis); hasil dilampirkan di PR.
+  - [ ] axe DevTools tanpa pelanggaran serius/kritis di semua halaman publik dan form admin utama.
+  - [ ] Uji keyboard penuh + fokus terlihat; `prefers-reduced-motion` dihormati; kontras AA di dua tema.
+  - [ ] Tampilan 360 px, 768 px, 1280 px diperiksa di semua halaman publik.
+  - [ ] Cache header aset Vite & gambar (immutable, 1 tahun) dicatat untuk konfigurasi Nginx (T-20).
+  - [ ] Temuan diperbaiki; yang ditunda dicatat sebagai tugas baru.
+- Catatan teknis: jalankan skill `review-standar-website` di akhir tugas ini.
+
+## T-20: Infrastruktur staging/produksi & deploy
+- Status: todo
+- Layanan: repo (konfigurasi server untuk web & service; tanpa perubahan kode aplikasi)
+- Branch: `chore/T-20-infrastruktur`
+- User story: PRD §6, Fase 6 skill alur
+- Kriteria penerimaan:
+  - [ ] `deploy/`: konfigurasi Nginx (TLS, HSTS, cache aset, Basic Auth staging), pool PHP-FPM, unit systemd `portofolio-service` & `portofolio-queue`, cron `schedule:run`, contoh `.env.production` tanpa nilai asli.
+  - [ ] Script provisioning VM (Ubuntu 24.04 ARM64): paket, user DB terpisah per layanan dengan hak minimum, firewall (hanya 22/80/443; 8090 & 3306 tertutup).
+  - [ ] Script backup harian (mysqldump kedua DB + `storage/app`, retensi 7 hari, salin ke Object Storage) + prosedur restore yang sudah diuji di staging.
+  - [ ] `.github/workflows/deploy.yml`: staging otomatis dari `main`; produksi `workflow_dispatch` dengan Environment `production` yang butuh persetujuan; cek `/health` & beranda setelah deploy; prosedur rollback terdokumentasi.
+  - [ ] Pemantau uptime terpasang; dokumen serah terima (`docs/OPERASIONAL.md`).
+  - [ ] Checklist Fase 6 terpenuhi; **deploy produksi hanya setelah persetujuan eksplisit pemilik**.
+- Catatan teknis: membutuhkan akun Oracle Cloud & domain/subdomain dari pemilik (tidak dikerjakan agent tanpa akses).

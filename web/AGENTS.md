@@ -25,6 +25,16 @@ Mewarisi aturan global dan `../AGENTS.md`.
 - Setiap model mendefinisikan `$fillable`.
 - Setiap migrasi punya method `down()` yang benar.
 - Teks UI dalam Bahasa Indonesia; gunakan `lang/` bila multi-bahasa.
+- Auth admin memakai Laravel Fortify (registrasi & reset password via email dimatikan); route
+  `/admin/*` wajib middleware `auth` + `EnsureTwoFactorEnabled`. Admin dibuat via `php artisan admin:create`.
+- Markdown hanya dirender lewat `App\Services\MarkdownRenderer` (`html_input=strip`,
+  `allow_unsafe_links=false`); simpan hasilnya di kolom `*_html`, tampilkan dengan `{!! !!}` HANYA untuk kolom ini.
+- Upload gambar hanya lewat `App\Services\MediaService` (→ service Rust → simpan WebP dengan nama UUID di disk `public`).
+- Panggilan ke service harus toleran gagal: tangkap error koneksi/timeout, jangan biarkan halaman publik error.
+- Pencatatan kunjungan lewat middleware `RecordPageView` + `defer()`; jangan menyimpan IP di database web.
+- Kolom data pribadi (`contact_messages.name/email/message`) memakai cast `encrypted`.
+- Inline `<script>` wajib memakai nonce CSP (`Vite::cspNonce()`).
+- Test yang menyentuh service memakai `Http::fake()`; jangan memanggil service sungguhan di Pest.
 
 ## Larangan
 - `$guarded = []` atau `Model::create($request->all())`.
