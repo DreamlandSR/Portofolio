@@ -1,8 +1,10 @@
 @props(['title'])
 @php
     $menu = [
-        ['label' => 'Dasbor', 'route' => 'admin.dasbor'],
-        ['label' => 'Keamanan', 'route' => 'admin.keamanan'],
+        ['label' => 'Dasbor', 'route' => 'admin.dasbor', 'aktif' => 'admin.dasbor'],
+        ['label' => 'Profil', 'route' => 'admin.profil.edit', 'aktif' => 'admin.profil.*'],
+        ['label' => 'Keahlian', 'route' => 'admin.keahlian.index', 'aktif' => 'admin.keahlian.*'],
+        ['label' => 'Keamanan', 'route' => 'admin.keamanan', 'aktif' => 'admin.keamanan*'],
     ];
 @endphp
 <!DOCTYPE html>
@@ -34,7 +36,7 @@
                         @foreach ($menu as $item)
                             <li>
                                 <a
-                                    href="{{ route($item['route']) }}"@if (request()->routeIs($item['route'].'*')) aria-current="page"@endif
+                                    href="{{ route($item['route']) }}"@if (request()->routeIs($item['aktif'])) aria-current="page"@endif
                                     class="flex min-h-11 items-center whitespace-nowrap rounded-md px-3 text-muted hover:bg-surface-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-[current=page]:bg-surface-muted aria-[current=page]:font-semibold aria-[current=page]:text-ink"
                                 >
                                     {{ $item['label'] }}

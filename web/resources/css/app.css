@@ -76,3 +76,33 @@ html:not(.js) .js-only {
         transition-duration: 0.01ms !important;
     }
 }
+
+/*
+ * Highlight sintaks dari MarkdownRenderer (tempest/highlight, kelas hl-*).
+ * Kontras teks token terhadap surface-muted >= 4.5:1 di kedua tema.
+ */
+@layer components {
+    .hl-keyword { color: #9f1239; }
+    .hl-property { color: #166534; }
+    .hl-type,
+    .hl-generic { color: #6b21a8; }
+    .hl-value,
+    .hl-literal,
+    .hl-number { color: #1e40af; }
+    .hl-variable { color: #9a3412; }
+    .hl-comment { color: var(--warna-muted); font-style: italic; }
+    .hl-attribute { font-style: italic; }
+    .hl-strong { font-weight: 700; }
+    .hl-em { font-style: italic; }
+    .hl-addition { background-color: rgb(22 101 52 / 0.12); }
+    .hl-deletion { background-color: rgb(159 18 57 / 0.12); }
+
+    .dark .hl-keyword { color: #fda4af; }
+    .dark .hl-property { color: #86efac; }
+    .dark .hl-type,
+    .dark .hl-generic { color: #d8b4fe; }
+    .dark .hl-value,
+    .dark .hl-literal,
+    .dark .hl-number { color: #93c5fd; }
+    .dark .hl-variable { color: #fdba74; }
+}
