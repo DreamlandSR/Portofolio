@@ -8,14 +8,14 @@ Monorepo website Portofolio:
 | `service/` | Rust (Axum): layanan API internal |
 | `docs/` | PRD, arsitektur, daftar tugas, kontrak API (`api/openapi.yaml`) |
 | `.agents/skills/` | Skill agent: `alur-pembuatan-website`, `review-standar-website` |
-| `.github/workflows/` | CI: web, service, secrets |
+| `.github/workflows/` | CI: web, service, api (lint OpenAPI), secrets |
 | `scripts/` | Script setup lingkungan lokal |
 
 Aturan untuk agent AI ada di `AGENTS.md` (root), `web/AGENTS.md`, dan `service/AGENTS.md`.
 
 ## Prasyarat (Windows)
 
-- Laragon (PHP 8.2+, Composer, Node 22, MySQL 8) — klik **Start All**
+- Laragon (PHP 8.4, Composer, Node 22, MySQL 8) — klik **Start All**
 - Git
 - Rust (rustup) + **Visual Studio Build Tools** (workload "Desktop development with C++")
 
@@ -55,7 +55,7 @@ composer run dev
 
 # Terminal 2
 cd service
-cargo run        # http://127.0.0.1:8080/health
+cargo run        # http://127.0.0.1:8090/health
 ```
 
 ## Pemeriksaan sebelum PR
@@ -71,6 +71,9 @@ npm run build
 cargo fmt --check
 cargo clippy --all-targets -- -D warnings
 cargo test
+
+# root (bila docs/api berubah)
+npx --yes @redocly/cli@2.88.0 lint --config docs/api/redocly.yaml docs/api/openapi.yaml
 ```
 
 ## Alur kerja dengan agent

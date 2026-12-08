@@ -1,0 +1,9 @@
+# Konfigurasi lint kontrak API (Redocly CLI). Dijalankan di CI: .github/workflows/api.yml
+extends:
+  - recommended
+rules:
+  # Kontrak internal, tidak dipublikasikan dengan lisensi.
+  info-license: off
+  # /health sengaja publik tanpa respons 4xx. Endpoint /v1/* tetap wajib
+  # mendokumentasikan 401 & 422 (diperiksa saat review kontrak).
+  operation-4xx-response: off

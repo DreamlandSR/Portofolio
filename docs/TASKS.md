@@ -46,16 +46,18 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
 ## Fondasi
 
 ## T-01: Standarisasi repo (PHP 8.4, README, lint OpenAPI)
-- Status: todo
+- Status: review
 - Layanan: repo (web config + CI)
 - Branch: `chore/T-01-standarisasi-repo`
 - User story: – (asumsi PRD A-05)
 - Kriteria penerimaan:
-  - [ ] `web/composer.json` → `"php": "^8.4"`; `composer.lock` diperbarui; `web/AGENTS.md` menyebut PHP 8.4.
-  - [ ] `.github/workflows/web.yml` memakai PHP 8.4 dan tetap hijau.
-  - [ ] README menyebut port service `8090` (bukan 8080).
-  - [ ] Workflow CI baru (atau langkah di workflow yang ada) menjalankan lint `docs/api/openapi.yaml` (mis. Redocly CLI) dan lolos.
-  - [ ] Semua pemeriksaan web & service lolos.
+  - [x] `web/composer.json` → `"php": "^8.4"`; `composer.lock` diperbarui; `web/AGENTS.md` menyebut PHP 8.4.
+  - [ ] `.github/workflows/web.yml` memakai PHP 8.4 dan tetap hijau. (sudah diubah; menunggu CI)
+  - [x] README menyebut port service `8090` (bukan 8080) dan PHP 8.4.
+  - [x] `scripts/setup.ps1` aman dijalankan ulang: mensyaratkan PHP 8.4, memakai port 8090, dan tidak menimpa
+        `AGENTS.md`, `deny.toml`, `rust-toolchain.toml`, `.env.example` yang sudah ada; template di `scripts/templates/` diselaraskan.
+  - [x] Workflow CI baru (atau langkah di workflow yang ada) menjalankan lint `docs/api/openapi.yaml` (mis. Redocly CLI) dan lolos. (`api.yml`; lolos lokal tanpa warning)
+  - [x] Semua pemeriksaan web & service lolos (lokal; `cargo deny` hanya di CI).
 - Catatan teknis: tidak ada perubahan perilaku aplikasi. Keputusan memasang Laravel Boost (instruksi di `web/CLAUDE.md`) ditanyakan ke pemilik, bukan bagian tugas ini.
 
 ## T-02: Layout publik, tema gelap/terang, header keamanan, Kebijakan Privasi

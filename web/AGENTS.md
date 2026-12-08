@@ -3,7 +3,7 @@
 Mewarisi aturan global dan `../AGENTS.md`.
 
 ## Stack
-- PHP 8.3 · Laravel (versi di composer.json) · MySQL 8 (Laragon)
+- PHP 8.4 · Laravel (versi di composer.json) · MySQL 8 (Laragon)
 - Blade + Tailwind (Vite) · Test: Pest · Analisis statis: Larastan level 6 · Format: Pint
 
 ## Perintah (jalankan dari folder web/)
