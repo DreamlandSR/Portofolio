@@ -186,13 +186,13 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
-              example: { error: { code: payload_too_large, message: Ukuran file melebihi batas. } }
+              example: { error: { code: payload_too_large, message: 'Ukuran file melebihi batas.' } }
         '415':
           description: Format tidak didukung atau file bukan gambar valid
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
-              example: { error: { code: unsupported_media_type, message: Format gambar tidak didukung atau file rusak. } }
+              example: { error: { code: unsupported_media_type, message: 'Format gambar tidak didukung atau file rusak.' } }
         '422':
           $ref: '#/components/responses/ValidationFailed'
         '503':
@@ -203,7 +203,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
-              example: { error: { code: busy, message: Service sedang sibuk, coba lagi. } }
+              example: { error: { code: busy, message: 'Service sedang sibuk, coba lagi.' } }
         '500':
           $ref: '#/components/responses/InternalError'
 
@@ -372,7 +372,7 @@ components:
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
-          example: { error: { code: unauthorized, message: Tidak diizinkan. } }
+          example: { error: { code: unauthorized, message: 'Tidak diizinkan.' } }
     ValidationFailed:
       description: Input tidak valid
       content:
@@ -383,10 +383,10 @@ components:
               code: validation_failed
               message: Input tidak valid.
               fields:
-                path: [Harus diawali "/".]
+                path: ['Harus diawali "/".']
     InternalError:
       description: Kesalahan internal (detail hanya di log service)
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
-          example: { error: { code: internal_error, message: Terjadi kesalahan. } }
+          example: { error: { code: internal_error, message: 'Terjadi kesalahan.' } }

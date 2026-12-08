@@ -52,6 +52,13 @@ function Write-Text([string]$Path, [string]$Text) {
 }
 
 # Mengganti (atau menambahkan) baris KEY=VALUE di file .env, termasuk baris yang dikomentari.
+# Salin template hanya bila file tujuan belum ada (agar setup aman dijalankan ulang).
+function Copy-IfMissing([string]$Source, [string]$Dest) {
+    if (Test-Path $Dest) { Ok "$Dest sudah ada, tidak ditimpa"; return }
+    Copy-Item $Source $Dest
+    Ok "$Dest disalin dari template"
+}
+
 function Set-EnvValue([string]$Text, [string]$Key, [string]$Value) {
     $pattern = "(?m)^#?\s*" + [regex]::Escape($Key) + "=.*$"
     $line = "$Key=$Value"
@@ -82,7 +89,7 @@ if ($missing.Count -gt 0) {
     throw "Belum terpasang / tidak ada di PATH: $($missing -join ', '). Pasang dulu lalu buka ulang terminal."
 }
 $phpVersion = (& php -r "echo PHP_VERSION;")
-if ([version]$phpVersion -lt [version]"8.2.0") { throw "PHP $phpVersion terlalu lama. Butuh PHP 8.2+ (pilih di Laragon: Menu > PHP > Version)." }
+if ([version]$phpVersion -lt [version]"8.4.0") { throw "PHP $phpVersion terlalu lama. Butuh PHP 8.4+ (pilih di Laragon: Menu > PHP > Version)." }
 Ok "PHP $phpVersion"
 $hasMysql = [bool](Get-Command mysql -ErrorAction SilentlyContinue)
 if (-not (Test-Path (Join-Path $Root ".git"))) {
@@ -155,9 +162,8 @@ try {
         Invoke-Checked composer @("require", "larastan/larastan", "--dev", "--with-all-dependencies", "--no-interaction")
     } else { Ok "Larastan sudah terpasang" }
 
-    Copy-Item (Join-Path $Tpl "web\phpstan.neon") "phpstan.neon" -Force
-    Copy-Item (Join-Path $Tpl "web\AGENTS.md") "AGENTS.md" -Force
-    Ok "phpstan.neon dan AGENTS.md disalin"
+    Copy-IfMissing (Join-Path $Tpl "web\phpstan.neon") "phpstan.neon"
+    Copy-IfMissing (Join-Path $Tpl "web\AGENTS.md") "AGENTS.md"
 
     # .env dan .env.example -> MySQL Laragon + koneksi ke service
     if (-not (Test-Path ".env")) {
@@ -175,7 +181,7 @@ try {
         $text = Set-EnvValue $text "DB_DATABASE" $DbWeb
         $text = Set-EnvValue $text "DB_USERNAME" $DbUser
         $text = Set-EnvValue $text "DB_PASSWORD" $(if ($isExample) { "" } else { $DbPassword })
-        $text = Set-EnvValue $text "SERVICE_URL" "http://127.0.0.1:8080"
+        $text = Set-EnvValue $text "SERVICE_URL" "http://127.0.0.1:8090"
         if ($isExample) {
             $text = Set-EnvValue $text "SERVICE_TOKEN" ""
         } elseif ($text -notmatch "(?m)^SERVICE_TOKEN=\S+") {
@@ -193,7 +199,7 @@ try {
     if ($servicesPhp -notmatch "'internal'") {
         $block = @"
     'internal' => [
-        'url' => env('SERVICE_URL', 'http://127.0.0.1:8080'),
+        'url' => env('SERVICE_URL', 'http://127.0.0.1:8090'),
         'token' => env('SERVICE_TOKEN'),
     ],
 
@@ -260,7 +266,7 @@ try {
         Ok "src/lib.rs, src/main.rs, tests/health.rs disalin"
     }
     foreach ($f in @("AGENTS.md", "rust-toolchain.toml", "deny.toml", ".env.example")) {
-        Copy-Item (Join-Path $Tpl "service\$f") $f -Force
+        Copy-IfMissing (Join-Path $Tpl "service\$f") $f
     }
     if (-not (Test-Path ".env")) {
         $envText = Read-Text ".env.example"

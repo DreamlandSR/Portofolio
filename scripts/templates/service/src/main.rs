@@ -10,7 +10,7 @@ async fn main() -> anyhow::Result<()> {
         .init();
 
     let addr: SocketAddr = std::env::var("SERVICE_ADDR")
-        .unwrap_or_else(|_| "127.0.0.1:8080".into())
+        .unwrap_or_else(|_| "127.0.0.1:8090".into())
         .parse()?;
 
     let listener = tokio::net::TcpListener::bind(addr).await?;
