@@ -1,0 +1,30 @@
+@props([
+    'name',
+    'label',
+    'type' => 'text',
+    'bag' => 'default',
+    'hint' => null,
+])
+@php
+    $id = $attributes->get('id', $bag === 'default' ? $name : $bag.'-'.$name);
+    $galat = $errors->getBag($bag)->first($name);
+    $keterangan = collect([$hint ? $id.'-petunjuk' : null, $galat ? $id.'-galat' : null])->filter()->implode(' ');
+@endphp
+<div>
+    <label for="{{ $id }}" class="block text-sm font-medium">{{ $label }}</label>
+    @if ($hint)
+        <p id="{{ $id }}-petunjuk" class="mt-1 text-sm text-muted">{{ $hint }}</p>
+    @endif
+    <input
+        id="{{ $id }}"
+        name="{{ $name }}"
+        type="{{ $type }}"
+        @if ($type !== 'password') value="{{ old($name) }}" @endif
+        @if ($galat) aria-invalid="true" @endif
+        @if ($keterangan) aria-describedby="{{ $keterangan }}" @endif
+        {{ $attributes->except('id')->merge(['class' => 'mt-1 block min-h-11 w-full rounded-md border border-line bg-surface px-3 text-ink focus:border-accent focus:outline-2 focus:outline-accent aria-[invalid=true]:border-danger']) }}
+    >
+    @if ($galat)
+        <p id="{{ $id }}-galat" class="mt-1 text-sm text-danger">{{ $galat }}</p>
+    @endif
+</div>

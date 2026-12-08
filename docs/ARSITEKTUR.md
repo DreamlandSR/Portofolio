@@ -189,13 +189,14 @@ Tabel ringkasan harian bisa ditambah nanti bila query > 200 ms.
 `GET/POST /admin/login` · `POST /admin/logout` · `GET/POST /admin/two-factor-challenge` ·
 `POST/DELETE /admin/user/two-factor-authentication` · `POST /admin/user/confirmed-two-factor-authentication` ·
 `GET/POST /admin/user/two-factor-recovery-codes` · `PUT /admin/user/password` · `GET/POST /admin/user/confirm-password`.
-Fitur registrasi, reset password via email, dan verifikasi email **dimatikan**.
+Fitur registrasi, reset password via email, verifikasi email, update profil, dan passkey **dimatikan** (`config/fortify.php`). Login/2FA/konfirmasi password memakai view Blade sendiri di `resources/views/auth/`.
 
 ### Admin (middleware: `auth`, `EnsureTwoFactorEnabled`, `SecurityHeaders`; header `X-Robots-Tag: noindex`; setiap aksi `Gate::authorize`)
 | Method | Path | Keterangan | US |
 |---|---|---|---|
 | GET | `/admin` | Dashboard statistik `?rentang=7h|30h|12b` | US-20 |
 | GET | `/admin/keamanan` | Ganti password, aktifkan 2FA, kode pemulihan | US-12 |
+| GET | `/admin/keamanan/kode-pemulihan` | Lihat kode pemulihan (`password.confirm`) | US-12 |
 | resource | `/admin/proyek` | index, create, store, edit, update, destroy | US-13 |
 | POST | `/admin/proyek/{project}/gambar` | Upload 1 screenshot (→ service) | US-13 |
 | PATCH | `/admin/proyek/{project}/gambar/urutan` | Ubah urutan & sampul | US-13 |
@@ -275,7 +276,7 @@ Batas service: body maksimum 7 MB khusus endpoint gambar (64 KB untuk lainnya); 
 | `SQLX_OFFLINE` | `true` di CI (memakai `.sqlx/`) |
 
 ## 10. Dependensi baru (diverifikasi saat tugas terkait: ada di registri, aktif, lolos `composer audit`/`cargo deny`)
-- **web**: `laravel/fortify`, `league/commonmark` (sudah ikut Laravel), `tempest/highlight`, `bacon/bacon-qr-code` & `pragmarx/google2fa` (dependensi Fortify). Pengiriman lewat Resend membutuhkan `resend/resend-php`.
+- **web**: `laravel/fortify`, `league/commonmark` (sudah ikut Laravel), `tempest/highlight`, `bacon/bacon-qr-code` & `pragmarx/google2fa` (dependensi Fortify; Fortify 1.44 juga membawa `laravel/passkeys` + `web-auth/webauthn-lib`, terpasang tetapi fiturnya nonaktif). Pengiriman lewat Resend membutuhkan `resend/resend-php`.
 - **service**: `sqlx` (mysql, runtime-tokio, tls-rustls, macros, migrate, time), `secrecy`, `thiserror`, `validator`, `time`, `image` (jpeg, png, webp), `webp`, `hmac`, `sha2`, `rand`, `base64`, `subtle`, fitur `multipart` di `axum`. `webp` mengompilasi libwebp (C), sehingga butuh compiler C (MSVC sudah jadi prasyarat di Windows; `build-essential` di Linux). Lisensi BSD-3 mungkin perlu ditambahkan di `deny.toml`.
 
 ## 11. Strategi test

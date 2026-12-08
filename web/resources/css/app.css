@@ -17,6 +17,7 @@
  *         on-accent di atas accent 5.47
  * gelap:  ink 15.27, muted 7.34, accent 12.73 terhadap surface (di surface-muted: 11.87 / 5.71 / 9.89);
  *         on-accent di atas accent 12.73
+ * danger: terang 6.47 (surface) / 5.91 (surface-muted); gelap 9.92 / 7.71
  */
 :root {
     --warna-surface: #ffffff;
@@ -26,6 +27,7 @@
     --warna-line: #e2e8f0;
     --warna-accent: #0f766e;
     --warna-on-accent: #ffffff;
+    --warna-danger: #b91c1c;
     color-scheme: light;
 }
 
@@ -37,6 +39,7 @@
     --warna-line: #1e293b;
     --warna-accent: #5eead4;
     --warna-on-accent: #0b1120;
+    --warna-danger: #fca5a5;
     color-scheme: dark;
 }
 
@@ -48,6 +51,7 @@
     --color-line: var(--warna-line);
     --color-accent: var(--warna-accent);
     --color-on-accent: var(--warna-on-accent);
+    --color-danger: var(--warna-danger);
 }
 
 /* Kontrol yang butuh JS disembunyikan bila JS tidak berjalan. */

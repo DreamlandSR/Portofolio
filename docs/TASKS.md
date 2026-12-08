@@ -61,7 +61,7 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
 - Catatan teknis: tidak ada perubahan perilaku aplikasi. Keputusan memasang Laravel Boost (instruksi di `web/CLAUDE.md`) ditanyakan ke pemilik, bukan bagian tugas ini.
 
 ## T-02: Layout publik, tema gelap/terang, header keamanan, Kebijakan Privasi
-- Status: review
+- Status: done
 - Layanan: web
 - Branch: `feat/T-02-layout-publik`
 - User story: US-09, US-11, sebagian US-10
@@ -77,19 +77,19 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
 - Catatan teknis: Tailwind 4 dengan variant `dark` berbasis class pada `<html>`; token warna memenuhi kontras AA di dua mode.
 
 ## T-03: Login admin + 2FA + layout admin
-- Status: todo
+- Status: review
 - Layanan: web
 - Branch: `feat/T-03-auth-admin`
 - User story: US-12
 - Kriteria penerimaan:
-  - [ ] Pasang Laravel Fortify (verifikasi kompatibel Laravel 13); fitur registrasi, reset password via email, verifikasi email **dimatikan**; prefix route `admin`.
-  - [ ] Migrasi menambah `users.is_admin`; Gate `admin`; perintah `php artisan admin:create` (interaktif, password disembunyikan, validasi panjang ≥ 12).
-  - [ ] Login: rate limit 5/menit per email+IP; pesan gagal generik; session diregenerasi; logout menghapus session.
-  - [ ] 2FA TOTP: aktifkan (QR + konfirmasi kode), kode pemulihan (lihat/regenerasi butuh `password.confirm`), challenge saat login, rate limit challenge.
-  - [ ] Middleware `EnsureTwoFactorEnabled`: admin tanpa 2FA terkonfirmasi hanya bisa membuka `/admin/keamanan` dan logout.
-  - [ ] Halaman `/admin/keamanan`: ganti password (wajib password lama), kelola 2FA.
-  - [ ] Layout admin (sidebar/nav responsif, `X-Robots-Tag: noindex`) + halaman `/admin` placeholder.
-  - [ ] Test Pest: tamu → redirect login; registrasi 404; login sukses/gagal; throttle; alur 2FA (pakai `Google2FA` untuk membuat kode di test); user non-admin ditolak 403; `admin:create`.
+  - [x] Pasang Laravel Fortify (verifikasi kompatibel Laravel 13); fitur registrasi, reset password via email, verifikasi email **dimatikan**; prefix route `admin`.
+  - [x] Migrasi menambah `users.is_admin`; Gate `admin`; perintah `php artisan admin:create` (interaktif, password disembunyikan, validasi panjang ≥ 12).
+  - [x] Login: rate limit 5/menit per email+IP; pesan gagal generik; session diregenerasi; logout menghapus session.
+  - [x] 2FA TOTP: aktifkan (QR + konfirmasi kode), kode pemulihan (lihat/regenerasi butuh `password.confirm`), challenge saat login, rate limit challenge.
+  - [x] Middleware `EnsureTwoFactorEnabled`: admin tanpa 2FA terkonfirmasi hanya bisa membuka `/admin/keamanan` dan logout.
+  - [x] Halaman `/admin/keamanan`: ganti password (wajib password lama), kelola 2FA.
+  - [x] Layout admin (sidebar/nav responsif, `X-Robots-Tag: noindex`) + halaman `/admin` placeholder.
+  - [x] Test Pest: tamu → redirect login; registrasi 404; login sukses/gagal; throttle; alur 2FA (pakai `Google2FA` untuk membuat kode di test); user non-admin ditolak 403; `admin:create`.
 - Catatan teknis: view Blade sendiri untuk Fortify. Tidak ada data asli; seeder membuat admin dummy hanya di `local`.
 
 ## T-04a: Fondasi service (config, DB, auth token, format error)
