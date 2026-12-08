@@ -10,6 +10,21 @@ jobs:
     defaults:
       run:
         working-directory: service
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_DATABASE: portofolio_service
+          MYSQL_ROOT_PASSWORD: root
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=10s --health-timeout=5s --health-retries=5
+    env:
+      # Dipakai #[sqlx::test] untuk membuat database sementara per test.
+      DATABASE_URL: mysql://root:root@127.0.0.1:3306/portofolio_service
+      # Makro query!/query_as! dikompilasi dari metadata .sqlx/ (bukan DB live).
+      SQLX_OFFLINE: 'true'
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable

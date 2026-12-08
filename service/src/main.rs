@@ -1,6 +1,11 @@
 #![forbid(unsafe_code)]
 
-use std::net::SocketAddr;
+use std::time::Duration;
+
+use anyhow::Context;
+use secrecy::ExposeSecret;
+use service::{AppState, config::Config};
+use sqlx::mysql::MySqlPoolOptions;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
@@ -9,12 +14,34 @@ async fn main() -> anyhow::Result<()> {
         .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
         .init();
 
-    let addr: SocketAddr = std::env::var("SERVICE_ADDR")
-        .unwrap_or_else(|_| "127.0.0.1:8090".into())
-        .parse()?;
+    let config = Config::from_env().context("konfigurasi tidak valid")?;
 
-    let listener = tokio::net::TcpListener::bind(addr).await?;
-    tracing::info!(%addr, "service berjalan");
-    axum::serve(listener, service::app()).await?;
+    let pool = MySqlPoolOptions::new()
+        .max_connections(5)
+        .acquire_timeout(Duration::from_secs(5))
+        .connect(config.database_url.expose_secret())
+        .await
+        .context("gagal terhubung ke database")?;
+
+    sqlx::migrate!("./migrations")
+        .run(&pool)
+        .await
+        .context("gagal menjalankan migrasi")?;
+
+    let listener = tokio::net::TcpListener::bind(config.addr)
+        .await
+        .with_context(|| format!("gagal bind ke {}", config.addr))?;
+    tracing::info!(addr = %config.addr, "service berjalan");
+
+    axum::serve(
+        listener,
+        service::app(AppState::new(pool, config.service_token)),
+    )
+    .with_graceful_shutdown(async {
+        tokio::signal::ctrl_c().await.ok();
+        tracing::info!("service berhenti");
+    })
+    .await?;
+
     Ok(())
 }

@@ -1,12 +1,15 @@
 openapi: 3.1.0
 info:
   title: Portofolio Service API
-  version: 0.2.0
+  version: 0.3.0
   description: |
     Kontrak API antara web (Laravel) dan service (Rust).
     Service hanya dapat diakses dari web (bind 127.0.0.1). Semua endpoint selain
     `/health` wajib memakai header `Authorization: Bearer <SERVICE_TOKEN>`.
     Respons error tidak memuat detail internal.
+    Route `/v1/*` yang tidak dikenal (dengan token valid) dijawab `404` berkode `not_found`;
+    tanpa token valid selalu `401`. Request yang melebihi 30 detik dihentikan dengan `408`.
+    Body request dibatasi 64 KB, kecuali `/v1/images/optimize`.
 servers:
   - url: http://127.0.0.1:8090
     description: Lokal / produksi (hanya loopback)
@@ -352,6 +355,7 @@ components:
               type: string
               enum:
                 - unauthorized
+                - not_found
                 - validation_failed
                 - payload_too_large
                 - unsupported_media_type
