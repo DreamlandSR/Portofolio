@@ -1,0 +1,26 @@
+openapi: 3.1.0
+info:
+  title: Portofolio Service API
+  version: 0.1.0
+  description: Kontrak API antara web (Laravel) dan service (Rust).
+servers:
+  - url: http://127.0.0.1:8090
+components:
+  securitySchemes:
+    serviceToken:
+      type: http
+      scheme: bearer
+      description: Token internal dari env SERVICE_TOKEN.
+paths:
+  /health:
+    get:
+      summary: Cek status layanan
+      security: []
+      responses:
+        '200':
+          description: Layanan berjalan
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: ok

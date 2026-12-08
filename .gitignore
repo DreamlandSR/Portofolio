@@ -1,0 +1,19 @@
+# Secret
+.env
+**/.env
+!**/.env.example
+
+# Laravel
+web/vendor/
+web/node_modules/
+web/public/build/
+web/public/hot
+
+# Rust
+service/target/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

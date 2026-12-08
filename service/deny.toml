@@ -1,0 +1,39 @@
+# Konfigurasi cargo-deny: kerentanan, lisensi, dan sumber crate.
+# Jalankan: cargo deny check
+
+[advisories]
+version = 2
+yanked = "deny"
+# Hanya dependensi langsung yang tidak terawat yang dianggap error.
+unmaintained = "workspace"
+
+[licenses]
+version = 2
+confidence-threshold = 0.8
+# Lisensi yang aman untuk proyek komersial. Lisensi lain (GPL/AGPL, dll.)
+# akan ditolak dan harus dibahas dulu sebelum ditambahkan ke daftar ini.
+allow = [
+    "MIT",
+    "MIT-0",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unicode-3.0",
+    "CDLA-Permissive-2.0",
+]
+
+[licenses.private]
+# Crate milik proyek sendiri (publish = false) tidak perlu field license.
+ignore = true
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
