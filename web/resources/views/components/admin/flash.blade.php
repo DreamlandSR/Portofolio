@@ -7,7 +7,7 @@
         'two-factor-authentication-disabled' => 'Verifikasi dua langkah dinonaktifkan. Aktifkan kembali untuk memakai panel admin.',
         'recovery-codes-generated' => 'Kode pemulihan baru dibuat. Kode lama tidak berlaku lagi.',
     ];
-    $sukses = $pesanStatus[session('status')] ?? null;
+    $sukses = $pesanStatus[session('status')] ?? session('sukses');
     $peringatan = session('peringatan');
 @endphp
 @if ($sukses)

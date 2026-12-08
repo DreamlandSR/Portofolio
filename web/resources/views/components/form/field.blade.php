@@ -4,6 +4,7 @@
     'type' => 'text',
     'bag' => 'default',
     'hint' => null,
+    'value' => null,
 ])
 @php
     $id = $attributes->get('id', $bag === 'default' ? $name : $bag.'-'.$name);
@@ -19,7 +20,7 @@
         id="{{ $id }}"
         name="{{ $name }}"
         type="{{ $type }}"
-        @if ($type !== 'password') value="{{ old($name) }}" @endif
+        @if ($type !== 'password') value="{{ old($name, $value) }}" @endif
         @if ($galat) aria-invalid="true" @endif
         @if ($keterangan) aria-describedby="{{ $keterangan }}" @endif
         {{ $attributes->except('id')->merge(['class' => 'mt-1 block min-h-11 w-full rounded-md border border-line bg-surface px-3 text-ink focus:border-accent focus:outline-2 focus:outline-accent aria-[invalid=true]:border-danger']) }}

@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\SecurityController;
+use App\Http\Controllers\Admin\SkillController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -15,3 +17,10 @@ Route::get('/keamanan', [SecurityController::class, 'show'])->name('keamanan');
 Route::get('/keamanan/kode-pemulihan', [SecurityController::class, 'recoveryCodes'])
     ->middleware('password.confirm')
     ->name('keamanan.kode-pemulihan');
+
+Route::get('/profil', [ProfileController::class, 'edit'])->name('profil.edit');
+Route::put('/profil', [ProfileController::class, 'update'])->name('profil.update');
+
+Route::resource('keahlian', SkillController::class)
+    ->except('show')
+    ->parameters(['keahlian' => 'skill']);

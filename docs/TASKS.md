@@ -125,18 +125,18 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
 ## Konten inti
 
 ## T-05: Profil, keahlian, dan `MarkdownRenderer`
-- Status: todo
+- Status: review
 - Layanan: web
 - Branch: `feat/T-05-profil-keahlian`
 - User story: US-15, US-18 (tanpa foto)
 - Kriteria penerimaan:
-  - [ ] `MarkdownRenderer` (CommonMark `html_input=strip`, `allow_unsafe_links=false`, highlight sintaks server-side); test unit: `<script>`, `<img onerror>`, `[x](javascript:…)` tidak lolos; blok kode ber-highlight.
-  - [ ] Migrasi + model `Profile` (1 baris), `Skill` (enum `SkillGroup`), factory, seeder dummy.
-  - [ ] Admin `/admin/profil` (GET/PUT): field sesuai PRD; URL LinkedIn/GitHub tervalidasi; `bio_html` dirender saat simpan.
-  - [ ] Admin `/admin/keahlian` CRUD: nama, slug unik, kelompok, level 1–5 opsional, utama, urutan.
-  - [ ] Form Request + Policy + `Gate::authorize` di setiap aksi; test akses tamu/non-admin ditolak.
-  - [ ] Test Pest CRUD sukses & validasi gagal.
-- Catatan teknis: verifikasi paket highlight (`tempest/highlight` atau alternatif) di tugas ini.
+  - [x] `MarkdownRenderer` (CommonMark `html_input=strip`, `allow_unsafe_links=false`, highlight sintaks server-side); test unit: `<script>`, `<img onerror>`, `[x](javascript:…)` tidak lolos; blok kode ber-highlight.
+  - [x] Migrasi + model `Profile` (1 baris), `Skill` (enum `SkillGroup`), factory, seeder dummy.
+  - [x] Admin `/admin/profil` (GET/PUT): field sesuai PRD; URL LinkedIn/GitHub tervalidasi; `bio_html` dirender saat simpan.
+  - [x] Admin `/admin/keahlian` CRUD: nama, slug unik, kelompok, level 1–5 opsional, utama, urutan.
+  - [x] Form Request + Policy + `Gate::authorize` di setiap aksi; test akses tamu/non-admin ditolak.
+  - [x] Test Pest CRUD sukses & validasi gagal.
+- Catatan teknis: `tempest/highlight` 2.30.0 (MIT, hanya butuh PHP ^8.4) terverifikasi dan dipasang; integrasi lewat `CodeBlockRenderer` CommonMark, isi kode di-escape. Warna token `hl-*` di app.css (kontras ≥ 6.5:1 di kedua tema).
 
 ## T-06: Pengalaman & pendidikan
 - Status: todo

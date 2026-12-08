@@ -94,7 +94,7 @@ web/
 ├─ database/{migrations,factories,seeders}/   # seeder dummy untuk lokal/staging
 ├─ resources/
 │  ├─ css/app.css                 # Tailwind 4, token warna terang/gelap
-│  ├─ js/app.js, theme.js, nav.js, admin/{markdown-preview.js, sort-images.js}
+│  ├─ js/app.js, theme.js, nav.js, confirm.js, admin/{markdown-preview.js, sort-images.js}
 │  └─ views/
 │     ├─ components/layouts/{public,admin,auth}.blade.php   # dipakai sebagai <x-layouts.public>
 │     ├─ components/              # seo, site-header, site-footer, theme-toggle, project-card, chart-bar, ...
