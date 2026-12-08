@@ -1,0 +1,194 @@
+<?php
+
+use App\Services\Exceptions\ServiceRejected;
+use App\Services\Exceptions\ServiceUnavailable;
+use App\Services\ServiceClient;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
+
+const TOKEN_UJI = 'token-uji-rahasia-0123456789abcdef0123';
+
+beforeEach(function () {
+    config([
+        'services.internal.url' => 'http://127.0.0.1:8090',
+        'services.internal.token' => TOKEN_UJI,
+    ]);
+});
+
+function klien(): ServiceClient
+{
+    return app(ServiceClient::class);
+}
+
+/**
+ * Menjalankan aksi yang diharapkan melempar exception, lalu mengembalikannya.
+ */
+function tangkap(Closure $aksi): Throwable
+{
+    try {
+        $aksi();
+    } catch (Throwable $e) {
+        return $e;
+    }
+
+    throw new RuntimeException('Exception yang diharapkan tidak terjadi.');
+}
+
+/**
+ * Semua pesan di rantai exception (termasuk exception sebelumnya).
+ */
+function semuaPesan(Throwable $e): string
+{
+    $pesan = [];
+    for ($saatIni = $e; $saatIni !== null; $saatIni = $saatIni->getPrevious()) {
+        $pesan[] = $saatIni->getMessage();
+    }
+
+    return implode("\n", $pesan);
+}
+
+describe('health()', function () {
+    it('bernilai true bila service menjawab ok', function () {
+        Http::fake(['127.0.0.1:8090/health' => Http::response('ok')]);
+
+        expect(klien()->health())->toBeTrue();
+    });
+
+    it('bernilai false bila service menjawab error', function () {
+        Http::fake(['127.0.0.1:8090/health' => Http::response('rusak', 500)]);
+
+        expect(klien()->health())->toBeFalse();
+    });
+
+    it('bernilai false bila koneksi gagal', function () {
+        Http::fake(fn () => throw new ConnectionException('Connection refused'));
+
+        expect(klien()->health())->toBeFalse();
+    });
+});
+
+describe('getJson()', function () {
+    it('mengirim token Bearer dan meminta JSON ke base URL service', function () {
+        Http::fake(['127.0.0.1:8090/v1/contoh*' => Http::response(['hasil' => 1])]);
+
+        expect(klien()->getJson('/v1/contoh', ['dari' => '2026-12-01'], ServiceClient::TIMEOUT_STATS))
+            ->toBe(['hasil' => 1]);
+
+        Http::assertSent(fn (Request $request) => $request->url() === 'http://127.0.0.1:8090/v1/contoh?dari=2026-12-01'
+            && $request->hasHeader('Authorization', 'Bearer '.TOKEN_UJI)
+            && $request->hasHeader('Accept', 'application/json'));
+    });
+
+    it('memakai timeout sesuai jenis panggilan', function (int $timeout) {
+        $opsiTerkirim = [];
+        Http::fake(function (Request $request, array $options) use (&$opsiTerkirim) {
+            $opsiTerkirim = $options;
+
+            return Http::response([]);
+        });
+
+        klien()->getJson('/v1/contoh', [], $timeout);
+
+        expect($opsiTerkirim['timeout'])->toBe($timeout)
+            ->and($opsiTerkirim['connect_timeout'])->toBeLessThanOrEqual($timeout);
+    })->with([
+        'event' => ServiceClient::TIMEOUT_EVENT,
+        'statistik' => ServiceClient::TIMEOUT_STATS,
+        'gambar' => ServiceClient::TIMEOUT_GAMBAR,
+    ]);
+
+    it('menetapkan timeout event 2 s, statistik 5 s, dan gambar 20 s', function () {
+        expect(ServiceClient::TIMEOUT_EVENT)->toBe(2)
+            ->and(ServiceClient::TIMEOUT_STATS)->toBe(5)
+            ->and(ServiceClient::TIMEOUT_GAMBAR)->toBe(20);
+    });
+
+    it('melempar ServiceUnavailable saat timeout atau koneksi gagal', function () {
+        Http::fake(fn () => throw new ConnectionException('cURL error 28: Operation timed out'));
+
+        $e = tangkap(fn () => klien()->getJson('/v1/contoh', [], ServiceClient::TIMEOUT_STATS));
+
+        expect($e)->toBeInstanceOf(ServiceUnavailable::class)
+            ->and($e->getPrevious())->toBeInstanceOf(ConnectionException::class);
+    });
+
+    it('melempar ServiceUnavailable untuk respons 5xx dan 408', function (int $status) {
+        Http::fake(['*' => Http::response(['error' => ['code' => 'internal_error', 'message' => 'Terjadi kesalahan.']], $status)]);
+
+        $e = tangkap(fn () => klien()->getJson('/v1/contoh', [], ServiceClient::TIMEOUT_STATS));
+
+        expect($e)->toBeInstanceOf(ServiceUnavailable::class)
+            ->and($e->status)->toBe($status);
+    })->with([500, 502, 503, 408]);
+
+    it('melempar ServiceRejected dengan kode error dari service untuk 401', function () {
+        Http::fake(['*' => Http::response(['error' => ['code' => 'unauthorized', 'message' => 'Tidak diizinkan.']], 401)]);
+
+        $e = tangkap(fn () => klien()->getJson('/v1/contoh', [], ServiceClient::TIMEOUT_STATS));
+
+        expect($e)->toBeInstanceOf(ServiceRejected::class)
+            ->and($e->status)->toBe(401)
+            ->and($e->errorCode)->toBe('unauthorized');
+    });
+
+    it('membawa daftar field dari error validasi 422', function () {
+        Http::fake(['*' => Http::response(['error' => [
+            'code' => 'validation_failed',
+            'message' => 'Input tidak valid.',
+            'fields' => ['path' => ['Harus diawali "/".']],
+        ]], 422)]);
+
+        $e = tangkap(fn () => klien()->getJson('/v1/contoh', [], ServiceClient::TIMEOUT_STATS));
+
+        expect($e)->toBeInstanceOf(ServiceRejected::class)
+            ->and($e->errorCode)->toBe('validation_failed')
+            ->and($e->fields)->toBe(['path' => ['Harus diawali "/".']]);
+    });
+
+    it('memakai kode unknown bila body 4xx bukan format error kontrak', function () {
+        Http::fake(['*' => Http::response('bukan json', 404)]);
+
+        $e = tangkap(fn () => klien()->getJson('/v1/contoh', [], ServiceClient::TIMEOUT_STATS));
+
+        expect($e)->toBeInstanceOf(ServiceRejected::class)
+            ->and($e->errorCode)->toBe('unknown')
+            ->and($e->fields)->toBe([]);
+    });
+
+    it('melempar ServiceUnavailable bila respons sukses bukan JSON objek', function () {
+        Http::fake(['*' => Http::response('ok')]);
+
+        expect(tangkap(fn () => klien()->getJson('/v1/contoh', [], ServiceClient::TIMEOUT_STATS)))
+            ->toBeInstanceOf(ServiceUnavailable::class);
+    });
+});
+
+describe('kerahasiaan token', function () {
+    it('tidak memuat token di pesan exception mana pun', function (Closure $palsu) {
+        Http::fake($palsu);
+
+        $e = tangkap(fn () => klien()->getJson('/v1/contoh', [], ServiceClient::TIMEOUT_STATS));
+
+        expect(semuaPesan($e))->not->toContain(TOKEN_UJI);
+    })->with([
+        'koneksi gagal' => fn () => fn () => throw new ConnectionException('Connection refused'),
+        '5xx' => fn () => fn () => Http::response(['error' => ['code' => 'internal_error', 'message' => 'x']], 500),
+        '4xx' => fn () => fn () => Http::response(['error' => ['code' => 'unauthorized', 'message' => 'x']], 401),
+    ]);
+
+    it('tidak menampilkan token saat objek klien di-dump', function () {
+        expect(print_r(klien(), true))->not->toContain(TOKEN_UJI);
+    });
+
+    it('tidak mengirim request bila token belum dikonfigurasi', function () {
+        config(['services.internal.token' => null]);
+        Http::fake();
+
+        expect(tangkap(fn () => klien()->getJson('/v1/contoh', [], ServiceClient::TIMEOUT_STATS)))
+            ->toBeInstanceOf(ServiceUnavailable::class);
+        expect(klien()->health())->toBeFalse();
+
+        Http::assertNothingSent();
+    });
+});
