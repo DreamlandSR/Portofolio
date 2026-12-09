@@ -1,11 +1,13 @@
 <?php
 
+use App\Http\Controllers\Public\AboutController;
 use App\Http\Controllers\Public\CvController;
+use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\ProjectController;
 use Illuminate\Support\Facades\Route;
 
-// Beranda sementara (placeholder); diganti halaman lengkap di T-11.
-Route::view('/', 'public.home')->name('beranda');
+Route::get('/', HomeController::class)->name('beranda');
+Route::get('/tentang', AboutController::class)->name('tentang');
 
 Route::view('/kebijakan-privasi', 'public.privacy')->name('privasi');
 

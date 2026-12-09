@@ -202,7 +202,7 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
   - [x] Form Request + Policy; test CRUD, batas 8 gambar, slug unik, otorisasi.
 
 ## T-10: Halaman proyek publik (daftar, filter, detail)
-- Status: review
+- Status: done
 - Layanan: web
 - Branch: `feat/T-10-proyek-publik`
 - User story: US-03, US-04
@@ -215,15 +215,15 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
   - [x] Cek manual 360 px & keyboard pada filter.
 
 ## T-11: Beranda & Tentang
-- Status: todo
+- Status: review
 - Layanan: web
 - Branch: `feat/T-11-beranda-tentang`
 - User story: US-01, US-02
 - Kriteria penerimaan:
-  - [ ] Beranda: nama, headline, intro, foto, keahlian utama (maks. 8), proyek unggulan (maks. 6, sesuai urutan), CTA ke Kontak; bagian kosong disembunyikan.
-  - [ ] Tentang: bio, pengalaman (terbaru dulu, "sekarang" untuk yang berjalan), pendidikan, tech stack per kelompok, tombol unduh CV (hanya bila ada CV aktif).
-  - [ ] Tanpa data profil, halaman tetap 200 dengan konten default yang wajar.
-  - [ ] Test: tiap bagian tampil/tersembunyi sesuai data; urutan benar.
+  - [x] Beranda: nama, headline, intro, foto, keahlian utama (maks. 8), proyek unggulan (maks. 6, sesuai urutan), CTA ke Kontak; bagian kosong disembunyikan.
+  - [x] Tentang: bio, pengalaman (terbaru dulu, "sekarang" untuk yang berjalan), pendidikan, tech stack per kelompok, tombol unduh CV (hanya bila ada CV aktif).
+  - [x] Tanpa data profil, halaman tetap 200 dengan konten default yang wajar.
+  - [x] Test: tiap bagian tampil/tersembunyi sesuai data; urutan benar.
 
 ## T-12: Kelola blog (artikel, kategori, tag, pratinjau)
 - Status: todo
