@@ -1,0 +1,12 @@
+{
+  "db_name": "MySQL",
+  "query": "INSERT IGNORE INTO daily_visitors (day, visitor_hash) VALUES (?, ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "68e0ac20360621683d145d1f0f620551f07e20e5e03f97ba39dd0555a1904649"
+}

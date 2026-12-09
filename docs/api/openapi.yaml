@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Portofolio Service API
-  version: 0.5.0
+  version: 0.6.0
   description: |
     Kontrak API antara web (Laravel) dan service (Rust).
     Service hanya dapat diakses dari web (bind 127.0.0.1). Semua endpoint selain
@@ -80,9 +80,13 @@ paths:
     get:
       summary: Statistik agregat untuk dashboard admin
       description: |
-        Semua tanggal dalam UTC dan inklusif. Rentang maksimum 400 hari.
-        `unique_visitors` untuk periode week/month adalah jumlah pengunjung unik harian
-        (salt berganti tiap hari, sehingga pengunjung tidak bisa dikaitkan antarhari).
+        Semua tanggal dalam UTC dan inklusif. Rentang maksimum 400 hari (inklusif, `from` ≤ `to`).
+        `unique_visitors` (di `summary` dan untuk periode week/month) adalah jumlah pengunjung unik
+        harian (salt berganti tiap hari, sehingga pengunjung tidak bisa dikaitkan antarhari).
+        Periode pertama/terakhir boleh parsial: `period` tetap tanggal awal periode (Senin / tanggal 1),
+        tetapi hanya event di dalam rentang yang dihitung.
+        `top_pages`, `referrers`, `devices`, `browsers`, `countries` hanya menghitung pageview, urut
+        jumlah terbanyak lalu nama (stabil). `cv_downloads` dihitung terpisah.
       operationId: getStats
       parameters:
         - name: from

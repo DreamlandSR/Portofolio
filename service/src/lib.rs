@@ -35,6 +35,7 @@ pub const BATAS_WAKTU_REQUEST: Duration = Duration::from_secs(30);
 pub fn app(state: AppState) -> Router {
     let v1 = Router::new()
         .route("/events", post(routes::events::record))
+        .route("/stats", get(routes::stats::stats))
         .route(
             "/images/optimize",
             post(routes::images::optimize).layer(DefaultBodyLimit::max(

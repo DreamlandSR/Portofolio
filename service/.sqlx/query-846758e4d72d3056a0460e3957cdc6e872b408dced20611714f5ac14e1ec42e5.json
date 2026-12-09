@@ -1,0 +1,12 @@
+{
+  "db_name": "MySQL",
+  "query": "INSERT INTO daily_dimensions (dimension, day, value, pageviews) VALUES\n             ('path', ?, ?, 1), ('referrer', ?, ?, 1), ('device', ?, ?, 1), ('browser', ?, ?, 1)\n         ON DUPLICATE KEY UPDATE pageviews = pageviews + 1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 8
+    },
+    "nullable": []
+  },
+  "hash": "846758e4d72d3056a0460e3957cdc6e872b408dced20611714f5ac14e1ec42e5"
+}

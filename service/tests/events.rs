@@ -310,6 +310,25 @@ async fn retensi_menghapus_event_lama_dan_salt_selain_hari_ini(pool: MySqlPool) 
             .await
             .unwrap();
     }
+    // Ringkasan harian untuk hari lama, hari batas, dan hari baru.
+    for hari in ["2025-11-01", "2025-11-07", "2026-12-12"] {
+        sqlx::query("INSERT INTO daily_stats (day, pageviews, unique_visitors) VALUES (?, 1, 1)")
+            .bind(hari)
+            .execute(&pool)
+            .await
+            .unwrap();
+        sqlx::query("INSERT INTO daily_visitors (day, visitor_hash) VALUES (?, ?)")
+            .bind(hari)
+            .bind(vec![0_u8; 32])
+            .execute(&pool)
+            .await
+            .unwrap();
+        sqlx::query("INSERT INTO daily_dimensions (dimension, day, value, pageviews) VALUES ('path', ?, '/', 1)")
+            .bind(hari)
+            .execute(&pool)
+            .await
+            .unwrap();
+    }
     for hari in ["2026-12-10", "2026-12-11", "2026-12-12"] {
         sqlx::query("INSERT INTO daily_salts (day, salt, created_at) VALUES (?, ?, NOW())")
             .bind(hari)
@@ -341,4 +360,23 @@ async fn retensi_menghapus_event_lama_dan_salt_selain_hari_ini(pool: MySqlPool) 
         .await
         .unwrap();
     assert_eq!(hari, vec!["2026-12-12"]);
+
+    // Ringkasan sebelum 2025-11-07 ikut dihapus; batas dan yang baru tetap ada.
+    for (tabel, sql) in [
+        (
+            "daily_stats",
+            "SELECT CAST(day AS CHAR) FROM daily_stats ORDER BY day",
+        ),
+        (
+            "daily_visitors",
+            "SELECT CAST(day AS CHAR) FROM daily_visitors ORDER BY day",
+        ),
+        (
+            "daily_dimensions",
+            "SELECT CAST(day AS CHAR) FROM daily_dimensions ORDER BY day",
+        ),
+    ] {
+        let sisa: Vec<String> = sqlx::query_scalar(sql).fetch_all(&pool).await.unwrap();
+        assert_eq!(sisa, vec!["2025-11-07", "2026-12-12"], "{tabel}");
+    }
 }

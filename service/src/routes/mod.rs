@@ -3,6 +3,7 @@
 pub mod events;
 pub mod health;
 pub mod images;
+pub mod stats;
 
 use crate::error::AppError;
 

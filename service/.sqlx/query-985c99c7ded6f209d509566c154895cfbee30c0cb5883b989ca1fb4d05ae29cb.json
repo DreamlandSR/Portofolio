@@ -1,0 +1,65 @@
+{
+  "db_name": "MySQL",
+  "query": "SELECT day AS \"hari!: Date\", pageviews AS \"pageviews!: i64\", unique_visitors AS \"unik!: i64\"\n           FROM daily_stats\n           WHERE day BETWEEN ? AND ? AND pageviews > 0",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "hari!: Date",
+        "type_info": {
+          "type": "Date",
+          "flags": "NOT_NULL | PRIMARY_KEY | BINARY | NO_DEFAULT_VALUE",
+          "collation": 63,
+          "max_size": 10
+        },
+        "origin": {
+          "Table": {
+            "table": "portofolio_service.daily_stats",
+            "name": "day"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "pageviews!: i64",
+        "type_info": {
+          "type": "Long",
+          "flags": "NOT_NULL | UNSIGNED",
+          "collation": 63,
+          "max_size": 10
+        },
+        "origin": {
+          "Table": {
+            "table": "portofolio_service.daily_stats",
+            "name": "pageviews"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "unik!: i64",
+        "type_info": {
+          "type": "Long",
+          "flags": "NOT_NULL | UNSIGNED",
+          "collation": 63,
+          "max_size": 10
+        },
+        "origin": {
+          "Table": {
+            "table": "portofolio_service.daily_stats",
+            "name": "unique_visitors"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "985c99c7ded6f209d509566c154895cfbee30c0cb5883b989ca1fb4d05ae29cb"
+}
