@@ -48,3 +48,33 @@ function something()
 {
     // ..
 }
+
+/**
+ * Isi WebP palsu yang lolos pemeriksaan header (RIFF....WEBP).
+ */
+function webpPalsu(string $penanda): string
+{
+    return 'RIFF'.pack('V', 4 + strlen($penanda)).'WEBP'.$penanda;
+}
+
+/**
+ * Respons sukses `POST /v1/images/optimize` sesuai contoh di docs/api/openapi.yaml.
+ *
+ * @return array<string, array<string, mixed>>
+ */
+function responsOptimasi(int $lebar = 1600, int $tinggi = 900, int $lebarThumb = 480, int $tinggiThumb = 270, ?string $data = null): array
+{
+    $varian = fn (int $w, int $h, string $isi): array => [
+        'format' => 'webp',
+        'width' => $w,
+        'height' => $h,
+        // size_bytes selalu sesuai data yang dikirim, agar test hanya menguji satu hal.
+        'size_bytes' => strlen($data !== null ? (string) base64_decode($data, true) : $isi),
+        'data_base64' => $data ?? base64_encode($isi),
+    ];
+
+    return [
+        'full' => $varian($lebar, $tinggi, webpPalsu('full')),
+        'thumb' => $varian($lebarThumb, $tinggiThumb, webpPalsu('thumb')),
+    ];
+}

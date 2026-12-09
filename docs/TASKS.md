@@ -163,7 +163,7 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
 - Catatan teknis: pencatatan event unduhan ditambahkan di T-16b.
 
 ## T-08a: Endpoint optimasi gambar
-- Status: review
+- Status: done
 - Layanan: service
 - Branch: `feat/T-08a-optimasi-gambar`
 - User story: US-22
@@ -176,17 +176,17 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
 - Catatan teknis: crate `image` 0.25.10 (jpeg/png/webp saja), `webp` 0.3.1 tanpa fitur default (encoder `encode_simple`, bukan `encode` yang `unwrap`), `base64` 0.23.1, `validator` 0.21.0; lisensi semua dependensi lolos daftar `deny.toml` (diperiksa via `cargo metadata`; advisory dicek di CI). Build Windows (MSVC) teruji; Linux lewat CI. Fixture test dibuat di kode (tanpa file biner). JPEG terpotong ditolak lewat cek marker EOI karena decoder JPEG toleran.
 
 ## T-08b: `MediaService` + foto profil
-- Status: todo
+- Status: review
 - Layanan: web
 - Branch: `feat/T-08b-media-service`
 - User story: US-18 (foto), prasyarat US-13, US-14
 - Kriteria penerimaan:
-  - [ ] `ServiceClient::optimizeImage()` sesuai kontrak.
-  - [ ] Migrasi + model `Media` (polimorfik, enum `MediaCollection`).
-  - [ ] `MediaService`: validasi (`mimes:jpg,jpeg,png,webp`, maks. 5 MB), kirim ke service, simpan `full`+`thumb` dengan nama UUID di disk `public`, buat baris `Media`; hapus media → hapus kedua file.
-  - [ ] Service gagal/tidak tersedia → pesan error jelas ke admin, tidak ada file/baris setengah jadi.
-  - [ ] Upload foto profil di `/admin/profil` dengan teks `alt` wajib.
-  - [ ] Test Pest dengan `Http::fake()` (respons contoh dari `openapi.yaml`): file tersimpan, baris dibuat; 503/timeout → error tanpa sisa file; hapus media menghapus file (`Storage::fake`).
+  - [x] `ServiceClient::optimizeImage()` sesuai kontrak.
+  - [x] Migrasi + model `Media` (polimorfik, enum `MediaCollection`).
+  - [x] `MediaService`: validasi (`mimes:jpg,jpeg,png,webp`, maks. 5 MB), kirim ke service, simpan `full`+`thumb` dengan nama UUID di disk `public`, buat baris `Media`; hapus media → hapus kedua file.
+  - [x] Service gagal/tidak tersedia → pesan error jelas ke admin, tidak ada file/baris setengah jadi.
+  - [x] Upload foto profil di `/admin/profil` dengan teks `alt` wajib.
+  - [x] Test Pest dengan `Http::fake()` (respons contoh dari `openapi.yaml`): file tersimpan, baris dibuat; 503/timeout → error tanpa sisa file; hapus media menghapus file (`Storage::fake`).
 
 ## T-09: Kelola proyek + screenshot
 - Status: todo
