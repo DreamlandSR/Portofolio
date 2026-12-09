@@ -6,6 +6,7 @@ use App\Services\ServiceClient;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Http;
 
 const TOKEN_UJI = 'token-uji-rahasia-0123456789abcdef0123';
@@ -291,4 +292,39 @@ describe('recordEvent()', function () {
         expect(tangkap(fn () => klien()->recordEvent('pageview', '/', null, 'UA', '1.2.3.4', null)))
             ->toBeInstanceOf(ServiceUnavailable::class);
     });
+});
+
+describe('stats()', function () {
+    $valid = fn (): array => [
+        'range' => ['from' => '2026-12-01', 'to' => '2026-12-03', 'interval' => 'day'],
+        'summary' => ['pageviews' => 1, 'unique_visitors' => 1, 'cv_downloads' => 0],
+        'timeseries' => [], 'top_pages' => [], 'referrers' => [], 'devices' => [], 'browsers' => [], 'countries' => [],
+    ];
+
+    it('mengirim query dan timeout statistik, lalu mengembalikan data', function () use ($valid) {
+        $opsi = [];
+        Http::fake(function (Request $request, array $options) use (&$opsi, $valid) {
+            $opsi = $options;
+
+            return Http::response($valid());
+        });
+
+        expect(klien()->stats('2026-12-01', '2026-12-03', 'day', 10)['summary']['pageviews'])->toBe(1)
+            ->and($opsi['timeout'])->toBe(ServiceClient::TIMEOUT_STATS);
+        Http::assertSent(fn (Request $r) => $r->url() === 'http://127.0.0.1:8090/v1/stats?from=2026-12-01&to=2026-12-03&interval=day&limit=10');
+    });
+
+    it('menolak respons yang tidak sesuai kontrak', function (string $field, mixed $nilai) use ($valid) {
+        $data = $valid();
+        $nilai === 'HAPUS' ? Arr::forget($data, $field) : data_set($data, $field, $nilai);
+        Http::fake(['*' => Http::response($data)]);
+
+        expect(tangkap(fn () => klien()->stats('2026-12-01', '2026-12-03', 'day', 10)))->toBeInstanceOf(ServiceUnavailable::class);
+    })->with([
+        'pageviews bukan angka' => ['summary.pageviews', '1'],
+        'unique_visitors hilang' => ['summary.unique_visitors', 'HAPUS'],
+        'cv_downloads null' => ['summary.cv_downloads', null],
+        'timeseries bukan daftar' => ['timeseries', ['a' => 1]],
+        'countries hilang' => ['countries', 'HAPUS'],
+    ]);
 });

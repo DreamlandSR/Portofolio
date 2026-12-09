@@ -308,7 +308,7 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
   - [x] Test dengan `Http::fake()`: event terkirim dengan payload benar, tidak terkirim untuk admin/404/feed, service error tidak memengaruhi respons.
 
 ## T-17a: Endpoint statistik
-- Status: review
+- Status: done
 - Layanan: service
 - Branch: `feat/T-17a-statistik`
 - User story: US-20
@@ -320,17 +320,17 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
   - [x] Query < 200 ms untuk 1 juta baris (diukur manual, dicatat di PR). Hasil: agregasi langsung 2,6–26 s → tabel ringkasan harian (`daily_stats`, `daily_visitors`, `daily_dimensions`) 10–27 ms; tulis event median 7 ms.
 
 ## T-17b: Dashboard statistik admin
-- Status: todo
+- Status: review
 - Layanan: web
 - Branch: `feat/T-17b-dashboard`
 - User story: US-20
 - Kriteria penerimaan:
-  - [ ] `ServiceClient::stats()` + `StatsService`; `/admin?rentang=7h|30h|12b` (default 30h; 12b memakai interval month).
-  - [ ] Kartu ringkasan (kunjungan, pengunjung unik, unduhan CV), grafik SVG deret waktu + tabel data, top halaman, referrer, device, browser; bagian negara disembunyikan bila kosong.
-  - [ ] Catatan penjelasan definisi "pengunjung unik".
-  - [ ] Service tidak tersedia → dashboard tetap 200 dengan pesan "statistik sedang tidak tersedia".
-  - [ ] Grafik aksesibel (`role="img"` + `<title>`, tabel data sebagai alternatif).
-  - [ ] Test dengan `Http::fake()` (contoh dari `openapi.yaml`): angka tampil, rentang tak valid → default, service 503 → pesan.
+  - [x] `ServiceClient::stats()` + `StatsService`; `/admin?rentang=7h|30h|12b` (default 30h; 12b memakai interval month).
+  - [x] Kartu ringkasan (kunjungan, pengunjung unik, unduhan CV), grafik SVG deret waktu + tabel data, top halaman, referrer, device, browser; bagian negara disembunyikan bila kosong.
+  - [x] Catatan penjelasan definisi "pengunjung unik".
+  - [x] Service tidak tersedia → dashboard tetap 200 dengan pesan "statistik sedang tidak tersedia".
+  - [x] Grafik aksesibel (`role="img"` + `<title>`, tabel data sebagai alternatif).
+  - [x] Test dengan `Http::fake()` (contoh dari `openapi.yaml`): angka tampil, rentang tak valid → default, service 503 → pesan.
 
 ---
 
