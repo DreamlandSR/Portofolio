@@ -91,6 +91,35 @@ final class ServiceClient
     }
 
     /**
+     * `GET /v1/stats`: statistik agregat untuk dasbor. Struktur dasar diperiksa agar
+     * respons rusak menjadi ServiceUnavailable, bukan galat di view.
+     *
+     * @param  'day'|'week'|'month'  $interval
+     * @return array<string, mixed>
+     *
+     * @throws ServiceUnavailable
+     * @throws ServiceRejected
+     */
+    public function stats(string $from, string $to, string $interval, int $limit): array
+    {
+        $data = $this->getJson('/v1/stats', ['from' => $from, 'to' => $to, 'interval' => $interval, 'limit' => $limit], self::TIMEOUT_STATS);
+
+        $ringkasan = $data['summary'] ?? null;
+        $valid = is_array($ringkasan)
+            && is_int($ringkasan['pageviews'] ?? null)
+            && is_int($ringkasan['unique_visitors'] ?? null)
+            && is_int($ringkasan['cv_downloads'] ?? null)
+            && collect(['timeseries', 'top_pages', 'referrers', 'devices', 'browsers', 'countries'])
+                ->every(fn (string $kunci): bool => is_array($data[$kunci] ?? null) && array_is_list($data[$kunci]));
+
+        if (! $valid) {
+            throw new ServiceUnavailable('Respons statistik tidak sesuai kontrak.');
+        }
+
+        return $data;
+    }
+
+    /**
      * `POST /v1/events`: catat kunjungan halaman atau unduhan CV. Mengembalikan
      * `recorded` (false bila service menganggapnya bot).
      *
