@@ -34,6 +34,9 @@ final class MarkdownRenderer
         $this->converter = new MarkdownConverter($environment);
     }
 
+    /** Kecepatan baca rata-rata (kata per menit). */
+    public const KATA_PER_MENIT = 200;
+
     public function render(string $markdown): string
     {
         if (trim($markdown) === '') {
@@ -41,5 +44,16 @@ final class MarkdownRenderer
         }
 
         return trim($this->converter->convert($markdown)->getContent());
+    }
+
+    /**
+     * Perkiraan waktu baca (menit, minimal 1) dari teks hasil render, tanpa sintaks Markdown.
+     */
+    public function readingMinutes(string $markdown): int
+    {
+        $teks = trim(html_entity_decode(strip_tags($this->render($markdown))));
+        $kata = $teks === '' ? 0 : count(preg_split('/\s+/u', $teks) ?: []);
+
+        return max(1, (int) ceil($kata / self::KATA_PER_MENIT));
     }
 }

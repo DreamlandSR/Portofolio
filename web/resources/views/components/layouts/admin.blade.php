@@ -3,6 +3,7 @@
     $menu = [
         ['label' => 'Dasbor', 'route' => 'admin.dasbor', 'aktif' => 'admin.dasbor'],
         ['label' => 'Proyek', 'route' => 'admin.proyek.index', 'aktif' => 'admin.proyek.*'],
+        ['label' => 'Blog', 'route' => 'admin.artikel.index', 'aktif' => ['admin.artikel.*', 'admin.kategori.*', 'admin.tag.*']],
         ['label' => 'Profil', 'route' => 'admin.profil.edit', 'aktif' => 'admin.profil.*'],
         ['label' => 'Keahlian', 'route' => 'admin.keahlian.index', 'aktif' => 'admin.keahlian.*'],
         ['label' => 'Pengalaman', 'route' => 'admin.pengalaman.index', 'aktif' => 'admin.pengalaman.*'],

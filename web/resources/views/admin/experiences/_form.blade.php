@@ -8,4 +8,4 @@
     <x-form.field name="started_on" label="Tanggal mulai" type="date" :value="$pengalaman->started_on?->format('Y-m-d')" required />
     <x-form.field name="ended_on" label="Tanggal selesai" type="date" :value="$pengalaman->ended_on?->format('Y-m-d')" hint="Kosongkan bila masih berlangsung." />
 </div>
-<x-form.textarea name="description_md" label="Deskripsi (Markdown)" :value="$pengalaman->description_md" rows="8" class="font-mono text-sm" hint="Tanggung jawab dan pencapaian. HTML mentah tidak didukung." />
+<x-form.textarea name="description_md" label="Deskripsi (Markdown)" pratinjau :value="$pengalaman->description_md" rows="8" class="font-mono text-sm" hint="Tanggung jawab dan pencapaian. HTML mentah tidak didukung." />

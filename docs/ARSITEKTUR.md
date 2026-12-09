@@ -204,7 +204,7 @@ Fitur registrasi, reset password via email, verifikasi email, update profil, dan
 | DELETE | `/admin/media/{media}` | Hapus file + baris (alt diubah lewat form pemiliknya) | US-13/14/18 |
 | resource | `/admin/artikel` | CRUD artikel (+ upload sampul) | US-14 |
 | POST | `/admin/markdown/pratinjau` | Render Markdown → HTML tersanitasi | US-14 |
-| resource | `/admin/kategori`, `/admin/tag` | CRUD (kategori terpakai tidak bisa dihapus) | US-14 |
+| resource | `/admin/kategori`, `/admin/tag` | CRUD (kategori terpakai ditolak dengan pesan + FK `restrict`; tag terpakai boleh dihapus, tautan ikut lepas) | US-14 |
 | resource | `/admin/keahlian` | CRUD keahlian | US-15 |
 | resource | `/admin/pengalaman`, `/admin/pendidikan` | CRUD | US-16 |
 | GET/POST | `/admin/cv` | Daftar riwayat, upload PDF | US-17 |

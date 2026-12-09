@@ -4,11 +4,14 @@ namespace Database\Seeders;
 
 use App\Enums\ProjectType;
 use App\Enums\SkillGroup;
+use App\Models\Category;
 use App\Models\Education;
 use App\Models\Experience;
+use App\Models\Post;
 use App\Models\Profile;
 use App\Models\Project;
 use App\Models\Skill;
+use App\Models\Tag;
 use App\Models\User;
 use App\Services\MarkdownRenderer;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -71,6 +74,19 @@ class DatabaseSeeder extends Seeder
             'type' => ProjectType::OtomasiTest,
         ])->skills()->attach(Skill::query()->where('slug', 'postman')->pluck('id'));
         Project::factory()->create(['title' => 'Migrasi Helpdesk', 'slug' => 'migrasi-helpdesk', 'type' => ProjectType::ItSupport]);
+
+        $kategori = Category::factory()->create(['name' => 'Pengujian', 'slug' => 'pengujian']);
+        $tag = Tag::factory()->create(['name' => 'API', 'slug' => 'api']);
+        $isi = "## Mengapa penting\n\nKasus uji yang **jelas** memudahkan regresi.\n\n```php\n\$hasil = \$api->get('/health'); // harus 200\n```";
+        $markdown = app(MarkdownRenderer::class);
+        Post::factory()->for($kategori)->published()->create([
+            'title' => 'Menulis Kasus Uji yang Baik',
+            'slug' => 'menulis-kasus-uji-yang-baik',
+            'body_md' => $isi,
+            'body_html' => $markdown->render($isi),
+            'reading_minutes' => $markdown->readingMinutes($isi),
+        ])->tags()->attach($tag);
+        Post::factory()->for($kategori)->create(['title' => 'Draf Catatan Regresi', 'slug' => 'draf-catatan-regresi']);
 
         $this->command->info('Admin lokal: admin@contoh.test / password-lokal-123 (aktifkan 2FA saat login pertama).');
     }

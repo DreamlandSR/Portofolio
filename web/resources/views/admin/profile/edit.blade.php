@@ -6,7 +6,7 @@
         <x-form.field name="name" label="Nama" :value="$profil->name" maxlength="100" autocomplete="name" required />
         <x-form.field name="headline" label="Profesi / headline" :value="$profil->headline" maxlength="120" hint="Mis. Quality Assurance & IT Support." required />
         <x-form.textarea name="intro" label="Perkenalan singkat" :value="$profil->intro" rows="3" maxlength="500" hint="Tampil di Beranda. Maksimal 500 karakter." />
-        <x-form.textarea name="bio_md" label="Bio lengkap (Markdown)" :value="$profil->bio_md" rows="12" class="font-mono text-sm" hint="Tampil di halaman Tentang. HTML mentah tidak didukung." />
+        <x-form.textarea name="bio_md" label="Bio lengkap (Markdown)" pratinjau :value="$profil->bio_md" rows="12" class="font-mono text-sm" hint="Tampil di halaman Tentang. HTML mentah tidak didukung." />
 
         <fieldset class="space-y-4">
             <legend class="text-base font-semibold">Foto profil</legend>

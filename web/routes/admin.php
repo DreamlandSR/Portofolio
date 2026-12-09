@@ -1,15 +1,19 @@
 <?php
 
+use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CvController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EducationController;
 use App\Http\Controllers\Admin\ExperienceController;
+use App\Http\Controllers\Admin\MarkdownPreviewController;
 use App\Http\Controllers\Admin\MediaController;
+use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\ProjectController;
 use App\Http\Controllers\Admin\ProjectImageController;
 use App\Http\Controllers\Admin\SecurityController;
 use App\Http\Controllers\Admin\SkillController;
+use App\Http\Controllers\Admin\TagController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -51,3 +55,15 @@ Route::resource('proyek', ProjectController::class)
     ->parameters(['proyek' => 'project']);
 Route::post('/proyek/{project}/gambar', [ProjectImageController::class, 'store'])->name('proyek.gambar.store');
 Route::patch('/proyek/{project}/gambar', [ProjectImageController::class, 'update'])->name('proyek.gambar.update');
+
+Route::resource('artikel', PostController::class)
+    ->except('show')
+    ->parameters(['artikel' => 'post']);
+Route::resource('kategori', CategoryController::class)
+    ->except('show')
+    ->parameters(['kategori' => 'category']);
+Route::resource('tag', TagController::class)
+    ->except('show');
+Route::post('/markdown/pratinjau', MarkdownPreviewController::class)
+    ->middleware('throttle:30,1')
+    ->name('markdown.pratinjau');

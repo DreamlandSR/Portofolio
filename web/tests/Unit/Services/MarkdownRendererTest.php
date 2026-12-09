@@ -70,3 +70,13 @@ it('mengembalikan string kosong untuk input kosong', function () {
     expect(render(''))->toBe('')
         ->and(render("  \n "))->toBe('');
 });
+
+it('menghitung waktu baca 200 kata per menit, minimal 1 menit', function (string $markdown, int $menit) {
+    expect((new MarkdownRenderer)->readingMinutes($markdown))->toBe($menit);
+})->with([
+    'kosong' => ['', 1],
+    'pendek' => ['Halo dunia.', 1],
+    '200 kata' => [str_repeat('kata ', 200), 1],
+    '201 kata' => [str_repeat('kata ', 201), 2],
+    'abaikan sintaks markdown' => ['## '.str_repeat('**kata** ', 400), 2],
+]);
