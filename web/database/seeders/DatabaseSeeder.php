@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Enums\ProjectType;
 use App\Enums\SkillGroup;
 use App\Models\Category;
+use App\Models\ContactMessage;
 use App\Models\Education;
 use App\Models\Experience;
 use App\Models\Post;
@@ -87,6 +88,9 @@ class DatabaseSeeder extends Seeder
             'reading_minutes' => $markdown->readingMinutes($isi),
         ])->tags()->attach($tag);
         Post::factory()->for($kategori)->create(['title' => 'Draf Catatan Regresi', 'slug' => 'draf-catatan-regresi']);
+
+        ContactMessage::factory()->count(2)->create();
+        ContactMessage::factory()->read()->create();
 
         $this->command->info('Admin lokal: admin@contoh.test / password-lokal-123 (aktifkan 2FA saat login pertama).');
     }

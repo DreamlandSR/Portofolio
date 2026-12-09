@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Http\Controllers\Public\ContactController;
+use App\Models\ContactMessage;
 use App\Models\Post;
 use App\Models\Profile;
 use App\Models\Project;
@@ -12,7 +13,9 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -45,6 +48,16 @@ class AppServiceProvider extends ServiceProvider
                 ->after(fn (): bool => $request->attributes->get(ContactController::DITERIMA) === true),
             Limit::perMinutes(10, 20)->by('kontak-semua:'.$request->ip()),
         ]);
+
+        // Mailer `log` menulis isi email (data pribadi pengirim) ke file log: dilarang di produksi.
+        if ($this->app->isProduction() && config('mail.default') === 'log') {
+            Log::warning('MAIL_MAILER=log di produksi: email notifikasi akan tertulis ke log. Gunakan resend atau smtp.');
+        }
+
+        // Jumlah pesan belum dibaca untuk lencana menu admin.
+        View::composer('components.layouts.admin', function (\Illuminate\View\View $view): void {
+            $view->with('pesanBelumDibaca', ContactMessage::query()->whereNull('read_at')->count());
+        });
 
         // Nama pendek & stabil di kolom `*_type` (tidak bergantung nama kelas).
         Relation::enforceMorphMap([

@@ -254,7 +254,7 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
 ## Fitur pendukung
 
 ## T-14: Form kontak publik
-- Status: review
+- Status: done
 - Layanan: web
 - Branch: `feat/T-14-form-kontak`
 - User story: US-08
@@ -268,16 +268,16 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
   - [x] Test: sukses tersimpan terenkripsi (nilai mentah di DB ≠ plaintext), validasi, honeypot, throttle ke-4 → 429.
 
 ## T-15: Kotak masuk pesan + notifikasi email + retensi
-- Status: todo
+- Status: review
 - Layanan: web
 - Branch: `feat/T-15-kotak-masuk`
 - User story: US-19
 - Kriteria penerimaan:
-  - [ ] Admin `/admin/pesan`: daftar terbaru dulu + penanda belum dibaca, jumlah belum dibaca di menu; detail (otomatis dibaca); tandai dibaca/belum; hapus dengan konfirmasi.
-  - [ ] Notifikasi `NewContactMessage` (queued, database queue) ke `ADMIN_NOTIFY_EMAIL`: nama pengirim, cuplikan, tautan ke panel. Gagal kirim tidak menghapus pesan.
-  - [ ] Konfigurasi mailer `resend`/`smtp`/`log` lewat env; `.env.example` diperbarui (tanpa nilai asli).
-  - [ ] `ContactMessage` memakai `MassPrunable` (> 12 bulan); `model:prune` dijadwalkan harian di `routes/console.php`.
-  - [ ] Test: `Notification::fake` terkirim saat pesan dibuat; prune menghapus pesan > 12 bulan dan menyisakan yang lebih baru; otorisasi.
+  - [x] Admin `/admin/pesan`: daftar terbaru dulu + penanda belum dibaca, jumlah belum dibaca di menu; detail (otomatis dibaca); tandai dibaca/belum; hapus dengan konfirmasi.
+  - [x] Notifikasi `NewContactMessage` (queued, database queue) ke `ADMIN_NOTIFY_EMAIL`: nama pengirim, cuplikan, tautan ke panel. Gagal kirim tidak menghapus pesan.
+  - [x] Konfigurasi mailer `resend`/`smtp`/`log` lewat env; `.env.example` diperbarui (tanpa nilai asli).
+  - [x] `ContactMessage` memakai `MassPrunable` (> 12 bulan); `model:prune` dijadwalkan harian di `routes/console.php`.
+  - [x] Test: `Notification::fake` terkirim saat pesan dibuat; prune menghapus pesan > 12 bulan dan menyisakan yang lebih baru; otorisasi.
 
 ## T-16a: Endpoint pencatatan event
 - Status: todo

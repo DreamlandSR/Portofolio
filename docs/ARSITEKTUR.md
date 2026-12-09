@@ -211,7 +211,7 @@ Fitur registrasi, reset password via email, verifikasi email, update profil, dan
 | GET/POST | `/admin/cv` | Daftar riwayat, upload PDF | US-17 |
 | PATCH/DELETE | `/admin/cv/{cvFile}` | Jadikan aktif / hapus | US-17 |
 | GET/PUT | `/admin/profil` | Profil & tautan sosial (+ foto) | US-18 |
-| GET | `/admin/pesan` | Kotak masuk | US-19 |
+| GET | `/admin/pesan` | Kotak masuk (jumlah belum dibaca di menu lewat view composer) | US-19 |
 | GET | `/admin/pesan/{message}` | Detail (otomatis tandai dibaca) | US-19 |
 | PATCH | `/admin/pesan/{message}/status` | Tandai dibaca/belum | US-19 |
 | DELETE | `/admin/pesan/{message}` | Hapus | US-19 |
@@ -258,7 +258,7 @@ Batas service: body maksimum 7 MB khusus endpoint gambar (64 KB untuk lainnya); 
 | `QUEUE_CONNECTION=database` | |
 | `FILESYSTEM_DISK=public` | |
 | `SERVICE_URL=http://127.0.0.1:8090`, `SERVICE_TOKEN` | |
-| `MAIL_MAILER` (`resend`/`smtp`/`log`), `RESEND_API_KEY`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | lokal: `log` |
+| `MAIL_MAILER` (`resend`/`smtp`/`log`), `RESEND_API_KEY`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | lokal: `log`; **produksi wajib `resend`/`smtp`** (mailer `log` menulis isi email berdata pribadi ke log; aplikasi memberi peringatan di log bila terjadi) |
 | `ADMIN_NOTIFY_EMAIL` | tujuan notifikasi pesan kontak |
 | `TRUSTED_PROXIES` | `127.0.0.1` (Nginx) agar IP klien benar |
 | `LOG_CHANNEL`, `LOG_LEVEL` | produksi: `daily`, `warning` |
