@@ -10,6 +10,7 @@
         "laravel/fortify": "^1.44",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
+        "resend/resend-php": "^1.20",
         "tempest/highlight": "^2.30"
     },
     "require-dev": {

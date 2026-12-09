@@ -6,9 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Public\ContactRequest;
 use App\Models\ContactMessage;
 use App\Models\Profile;
+use App\Notifications\NewContactMessage;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Notification;
+use Throwable;
 
 final class ContactController extends Controller
 {
@@ -34,8 +37,27 @@ final class ContactController extends Controller
             return back()->with('terkirim', true);
         }
 
-        ContactMessage::query()->create($request->safe()->only(['name', 'email', 'message']));
+        $pesan = ContactMessage::query()->create($request->safe()->only(['name', 'email', 'message']));
+        $this->beritahuAdmin($pesan);
 
         return back()->with('terkirim', true);
+    }
+
+    /**
+     * Notifikasi ke admin lewat antrean. Kegagalan apa pun tidak membatalkan pesan yang
+     * sudah tersimpan; log hanya berisi ID pesan, tanpa data pribadi.
+     */
+    private function beritahuAdmin(ContactMessage $pesan): void
+    {
+        $tujuan = config('portofolio.admin_notify_email');
+        if (! is_string($tujuan) || $tujuan === '') {
+            return;
+        }
+
+        try {
+            Notification::route('mail', $tujuan)->notify(new NewContactMessage($pesan));
+        } catch (Throwable $e) {
+            Log::error('Notifikasi pesan kontak gagal dikirim.', ['pesan_id' => $pesan->id, 'galat' => $e::class]);
+        }
     }
 }

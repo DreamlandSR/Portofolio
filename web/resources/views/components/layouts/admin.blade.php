@@ -2,6 +2,7 @@
 @php
     $menu = [
         ['label' => 'Dasbor', 'route' => 'admin.dasbor', 'aktif' => 'admin.dasbor'],
+        ['label' => 'Pesan', 'route' => 'admin.pesan.index', 'aktif' => 'admin.pesan.*', 'jumlah' => $pesanBelumDibaca ?? 0],
         ['label' => 'Proyek', 'route' => 'admin.proyek.index', 'aktif' => 'admin.proyek.*'],
         ['label' => 'Blog', 'route' => 'admin.artikel.index', 'aktif' => ['admin.artikel.*', 'admin.kategori.*', 'admin.tag.*']],
         ['label' => 'Profil', 'route' => 'admin.profil.edit', 'aktif' => 'admin.profil.*'],
@@ -45,6 +46,9 @@
                                     class="flex min-h-11 items-center whitespace-nowrap rounded-md px-3 text-muted hover:bg-surface-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-[current=page]:bg-surface-muted aria-[current=page]:font-semibold aria-[current=page]:text-ink"
                                 >
                                     {{ $item['label'] }}
+                                    @if (($item['jumlah'] ?? 0) > 0)
+                                        <span class="ms-2 rounded-full bg-accent px-2 text-xs font-semibold text-on-accent md:ms-auto"><span data-jumlah-belum-dibaca>{{ $item['jumlah'] }}</span><span class="sr-only"> ({{ $item['jumlah'] }} pesan belum dibaca)</span></span>
+                                    @endif
                                 </a>
                             </li>
                         @endforeach

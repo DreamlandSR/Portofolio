@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\EducationController;
 use App\Http\Controllers\Admin\ExperienceController;
 use App\Http\Controllers\Admin\MarkdownPreviewController;
 use App\Http\Controllers\Admin\MediaController;
+use App\Http\Controllers\Admin\MessageController;
 use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\ProjectController;
@@ -67,3 +68,8 @@ Route::resource('tag', TagController::class)
 Route::post('/markdown/pratinjau', MarkdownPreviewController::class)
     ->middleware('throttle:30,1')
     ->name('markdown.pratinjau');
+
+Route::get('/pesan', [MessageController::class, 'index'])->name('pesan.index');
+Route::get('/pesan/{message}', [MessageController::class, 'show'])->name('pesan.show');
+Route::patch('/pesan/{message}/status', [MessageController::class, 'updateStatus'])->name('pesan.status');
+Route::delete('/pesan/{message}', [MessageController::class, 'destroy'])->name('pesan.destroy');
