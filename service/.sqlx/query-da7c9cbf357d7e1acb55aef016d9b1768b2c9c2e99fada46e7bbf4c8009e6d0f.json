@@ -1,0 +1,12 @@
+{
+  "db_name": "MySQL",
+  "query": "DELETE FROM daily_dimensions WHERE dimension IN ('path', 'referrer', 'device', 'browser', 'country') AND day < ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "da7c9cbf357d7e1acb55aef016d9b1768b2c9c2e99fada46e7bbf4c8009e6d0f"
+}

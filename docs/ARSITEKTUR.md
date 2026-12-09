@@ -123,8 +123,9 @@ service/
 │  │  ├─ visitor.rs               # salt harian + HMAC hash
 │  │  ├─ user_agent.rs            # deteksi bot, device, browser (pola sederhana)
 │  │  ├─ referrer.rs              # ambil host, buang referrer internal
-│  │  └─ image.rs                 # decode, orientasi, resize, encode WebP
-│  ├─ repo/{events,salts,stats}.rs
+│  │  ├─ image.rs                 # decode, orientasi, resize, encode WebP
+│  │  └─ stats.rs                 # pengelompokan periode day/week/month (Senin, tanggal 1)
+│  ├─ repo/{events,salts,stats}.rs  # events.rs juga memperbarui ringkasan harian
 │  └─ jobs/retention.rs           # tiap jam: hapus event > EVENTS_RETENTION_DAYS & salt selain hari ini
 └─ tests/{health,auth,events,stats,images}.rs + tests/fixtures/
 ```
@@ -161,9 +162,11 @@ Relasi: `Project` ↔ `Skill` (many-to-many, sebagai "teknologi"); `Project`/`Po
 |---|---|---|
 | `events` | id (bigint), `kind` (enum 'pageview','cv_download'), path (varchar 255, tanpa query string), referrer_host (varchar 255, null), device (enum 'desktop','mobile','tablet','other'), browser (varchar 32), country (char 2, null), visitor_hash (binary 32), occurred_at (datetime UTC), occurred_on (date, generated stored dari occurred_at) | index(occurred_on, kind); index(kind, occurred_on, path); index(occurred_on, visitor_hash) |
 | `daily_salts` | day (date, PK), salt (binary 32), created_at | – (hanya baris hari ini dipertahankan) |
+| `daily_stats` | day (PK), pageviews, unique_visitors (jumlah unik harian), cv_downloads | ringkasan harian, diperbarui dalam transaksi yang sama dengan event |
+| `daily_visitors` | day, visitor_hash (PK keduanya) | `INSERT IGNORE` menentukan pengunjung baru hari itu (aman dari race) |
+| `daily_dimensions` | dimension (enum path/referrer/device/browser/country), day, value (varchar 255, `utf8mb4_bin`; referrer langsung = `''`), pageviews | PK(dimension, day, value) |
 
-Volume situs personal kecil (perkiraan < 1 juta baris/tahun), jadi agregasi langsung dari `events` dengan index di atas cukup.
-Tabel ringkasan harian bisa ditambah nanti bila query > 200 ms.
+`/v1/stats` membaca tabel ringkasan harian, bukan `events` mentah: agregasi langsung butuh 2,6 s (30 hari) hingga 26 s (400 hari) untuk 1 juta event di MySQL lokal, sedangkan dari ringkasan 10–27 ms (T-17a). Pencatatan event + pembaruan ringkasan: median 7 ms. Retensi menghapus ringkasan dengan batas yang sama dengan event.
 
 ## 6. Route halaman (web)
 

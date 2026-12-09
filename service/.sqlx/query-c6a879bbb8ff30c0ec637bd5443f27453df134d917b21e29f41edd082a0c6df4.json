@@ -1,0 +1,12 @@
+{
+  "db_name": "MySQL",
+  "query": "INSERT INTO daily_stats (day, pageviews, unique_visitors) VALUES (?, 1, ?)\n         ON DUPLICATE KEY UPDATE pageviews = pageviews + 1, unique_visitors = unique_visitors + VALUES(unique_visitors)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 2
+    },
+    "nullable": []
+  },
+  "hash": "c6a879bbb8ff30c0ec637bd5443f27453df134d917b21e29f41edd082a0c6df4"
+}

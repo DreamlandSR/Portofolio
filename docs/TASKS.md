@@ -280,7 +280,7 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
   - [x] Test: `Notification::fake` terkirim saat pesan dibuat; prune menghapus pesan > 12 bulan dan menyisakan yang lebih baru; otorisasi.
 
 ## T-16a: Endpoint pencatatan event
-- Status: review
+- Status: done
 - Layanan: service
 - Branch: `feat/T-16a-event-kunjungan`
 - User story: US-21
@@ -295,7 +295,7 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
   - [x] Test: unit hash/UA/referrer; integrasi `#[sqlx::test]`: event tersimpan, bot diabaikan, dua event IP+UA sama di hari sama → hash sama, beda hari → beda; retensi.
 
 ## T-16b: Middleware kunjungan + event unduh CV
-- Status: review
+- Status: done
 - Layanan: web
 - Branch: `feat/T-16b-catat-kunjungan`
 - User story: US-21, US-02
@@ -308,16 +308,16 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
   - [x] Test dengan `Http::fake()`: event terkirim dengan payload benar, tidak terkirim untuk admin/404/feed, service error tidak memengaruhi respons.
 
 ## T-17a: Endpoint statistik
-- Status: todo
+- Status: review
 - Layanan: service
 - Branch: `feat/T-17a-statistik`
 - User story: US-20
 - Kriteria penerimaan:
-  - [ ] `GET /v1/stats` sesuai kontrak: `summary`, `timeseries` (periode bernilai 0 tetap ada; week mulai Senin, month tanggal 1), `top_pages`, `referrers`, `devices`, `browsers`, `countries` (kosong).
-  - [ ] Validasi: `from ≤ to`, rentang ≤ 400 hari, `limit` 1–50 → 422 bila salah.
-  - [ ] Unique visitors per periode = jumlah unik harian.
-  - [ ] Test `#[sqlx::test]` dengan data seed: angka agregat tepat untuk day/week/month, batas rentang, limit.
-  - [ ] Query < 200 ms untuk 1 juta baris (diukur manual, dicatat di PR).
+  - [x] `GET /v1/stats` sesuai kontrak: `summary`, `timeseries` (periode bernilai 0 tetap ada; week mulai Senin, month tanggal 1), `top_pages`, `referrers`, `devices`, `browsers`, `countries` (kosong).
+  - [x] Validasi: `from ≤ to`, rentang ≤ 400 hari, `limit` 1–50 → 422 bila salah.
+  - [x] Unique visitors per periode = jumlah unik harian.
+  - [x] Test `#[sqlx::test]` dengan data seed: angka agregat tepat untuk day/week/month, batas rentang, limit.
+  - [x] Query < 200 ms untuk 1 juta baris (diukur manual, dicatat di PR). Hasil: agregasi langsung 2,6–26 s → tabel ringkasan harian (`daily_stats`, `daily_visitors`, `daily_dimensions`) 10–27 ms; tulis event median 7 ms.
 
 ## T-17b: Dashboard statistik admin
 - Status: todo

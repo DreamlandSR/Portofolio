@@ -1,0 +1,43 @@
+{
+  "db_name": "MySQL",
+  "query": "SELECT value AS \"nilai!: String\", CAST(SUM(pageviews) AS SIGNED) AS \"pageviews!: i64\"\n           FROM daily_dimensions\n           WHERE dimension = ? AND day BETWEEN ? AND ?\n           GROUP BY value\n           ORDER BY 2 DESC, value ASC\n           LIMIT ?",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "nilai!: String",
+        "type_info": {
+          "type": "VarString",
+          "flags": "NOT_NULL | PRIMARY_KEY | BINARY | NO_DEFAULT_VALUE",
+          "collation": 255,
+          "max_size": 1020
+        },
+        "origin": {
+          "Table": {
+            "table": "portofolio_service.daily_dimensions",
+            "name": "value"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "pageviews!: i64",
+        "type_info": {
+          "type": "LongLong",
+          "flags": "BINARY",
+          "collation": 63,
+          "max_size": 21
+        },
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Right": 4
+    },
+    "nullable": [
+      false,
+      true
+    ]
+  },
+  "hash": "6c545719db61345f1c41e7014e171633ff66336347f42a8058c1896605441bb7"
+}
