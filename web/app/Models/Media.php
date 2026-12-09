@@ -74,4 +74,17 @@ class Media extends Model
     {
         return Storage::disk(self::DISK)->url($this->thumb_path);
     }
+
+    /**
+     * Lebar thumbnail (service tidak pernah memperbesar).
+     */
+    public function thumbWidth(): int
+    {
+        return min($this->collection->thumbWidth(), $this->width);
+    }
+
+    public function thumbHeight(): int
+    {
+        return max(1, (int) round($this->height * $this->thumbWidth() / max(1, $this->width)));
+    }
 }

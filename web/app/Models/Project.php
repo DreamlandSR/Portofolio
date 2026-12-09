@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -35,6 +36,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $published_at
  * @property-read Collection<int, Skill> $skills
  * @property-read Collection<int, Media> $screenshots
+ * @property-read Media|null $cover
  */
 class Project extends Model
 {
@@ -93,6 +95,18 @@ class Project extends Model
             ->where('collection', MediaCollection::Screenshots)
             ->orderBy('sort_order')
             ->orderBy('id');
+    }
+
+    /**
+     * Screenshot yang dipilih sebagai sampul (thumbnail di daftar).
+     *
+     * @return MorphOne<Media, $this>
+     */
+    public function cover(): MorphOne
+    {
+        return $this->morphOne(Media::class, 'mediable')
+            ->where('collection', MediaCollection::Screenshots)
+            ->where('is_cover', true);
     }
 
     /**
