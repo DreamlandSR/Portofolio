@@ -2,6 +2,7 @@
 
 use App\Models\Education;
 use App\Models\Experience;
+use App\Models\Project;
 use App\Models\Skill;
 use App\Models\User;
 use Illuminate\Auth\Middleware\Authorize;
@@ -32,6 +33,12 @@ function aksiKontenAdmin(): array
         'pendidikan edit' => ['get', fn () => route('admin.pendidikan.edit', Education::factory()->create())],
         'pendidikan update' => ['put', fn () => route('admin.pendidikan.update', Education::factory()->create())],
         'pendidikan destroy' => ['delete', fn () => route('admin.pendidikan.destroy', Education::factory()->create())],
+        'proyek index' => ['get', fn () => route('admin.proyek.index')],
+        'proyek create' => ['get', fn () => route('admin.proyek.create')],
+        'proyek store' => ['post', fn () => route('admin.proyek.store')],
+        'proyek edit' => ['get', fn () => route('admin.proyek.edit', Project::factory()->create())],
+        'proyek update' => ['put', fn () => route('admin.proyek.update', Project::factory()->create())],
+        'proyek destroy' => ['delete', fn () => route('admin.proyek.destroy', Project::factory()->create())],
     ];
 }
 

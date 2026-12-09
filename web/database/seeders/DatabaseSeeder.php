@@ -2,10 +2,12 @@
 
 namespace Database\Seeders;
 
+use App\Enums\ProjectType;
 use App\Enums\SkillGroup;
 use App\Models\Education;
 use App\Models\Experience;
 use App\Models\Profile;
+use App\Models\Project;
 use App\Models\Skill;
 use App\Models\User;
 use App\Services\MarkdownRenderer;
@@ -62,6 +64,13 @@ class DatabaseSeeder extends Seeder
         ]);
         Experience::factory()->create(['position' => 'IT Support', 'started_on' => '2020-03-01', 'ended_on' => '2022-12-31']);
         Education::factory()->create(['degree' => 'S1 Sistem Informasi', 'start_year' => 2016, 'end_year' => 2020]);
+
+        Project::factory()->published()->featured()->create([
+            'title' => 'Otomasi Uji API Pembayaran',
+            'slug' => 'otomasi-uji-api-pembayaran',
+            'type' => ProjectType::OtomasiTest,
+        ])->skills()->attach(Skill::query()->where('slug', 'postman')->pluck('id'));
+        Project::factory()->create(['title' => 'Migrasi Helpdesk', 'slug' => 'migrasi-helpdesk', 'type' => ProjectType::ItSupport]);
 
         $this->command->info('Admin lokal: admin@contoh.test / password-lokal-123 (aktifkan 2FA saat login pertama).');
     }

@@ -49,7 +49,7 @@ Prinsip:
 |---|---|---|
 | K-01 | **Hosting**: 1 VM Oracle Cloud Always Free (Ampere A1, Ubuntu 24.04 LTS). Cadangan: VPS murah dengan susunan yang sama | Vercel (tidak bisa menjalankan Rust/MySQL/penyimpanan permanen); PaaS gratis (tidur saat idle, tanpa jaringan privat) |
 | K-02 | **Auth admin**: Laravel Fortify (headless) + view Blade sendiri; 2FA TOTP + kode pemulihan; registrasi dimatikan; admin dibuat lewat `php artisan admin:create` (interaktif) | Breeze/Jetstream (terlalu banyak scaffolding), auth buatan sendiri (berisiko) |
-| K-03 | **Frontend**: Blade + Tailwind 4 + JS vanilla minimal (toggle tema, menu mobile, pratinjau Markdown, urutan gambar). Filter proyek memakai form GET biasa (berfungsi tanpa JS) | Livewire/Inertia/SPA (lebih berat, tidak perlu untuk situs konten) |
+| K-03 | **Frontend**: Blade + Tailwind 4 + JS vanilla minimal (toggle tema, menu mobile, pratinjau Markdown). Urutan gambar memakai input angka + radio sampul (tanpa JS, ramah keyboard). Filter proyek memakai form GET biasa (berfungsi tanpa JS) | Livewire/Inertia/SPA (lebih berat, tidak perlu untuk situs konten) |
 | K-04 | **Markdown**: `league/commonmark` dengan `html_input=strip`, `allow_unsafe_links=false`; highlight sintaks server-side (`tempest/highlight`). HTML hasil render disimpan di kolom `*_html` saat konten disimpan | Render setiap request (boros); highlight.js di klien (menambah JS) |
 | K-05 | **Grafik dashboard**: komponen Blade yang menghasilkan SVG + tabel data (aksesibel, tanpa library JS) | Chart.js (tambahan ±200 KB JS) |
 | K-06 | **Pencatatan kunjungan**: server-side. Middleware `RecordPageView` di grup route publik mengirim event lewat `defer()` (setelah respons terkirim), timeout 2 detik, error ditelan dan dicatat ke log | Beacon JS (tidak jalan tanpa JS, perlu endpoint publik baru) |
@@ -95,7 +95,7 @@ web/
 ├─ database/{migrations,factories,seeders}/   # seeder dummy untuk lokal/staging
 ├─ resources/
 │  ├─ css/app.css                 # Tailwind 4, token warna terang/gelap
-│  ├─ js/app.js, theme.js, nav.js, confirm.js, admin/{markdown-preview.js, sort-images.js}
+│  ├─ js/app.js, theme.js, nav.js, confirm.js, admin/markdown-preview.js
 │  └─ views/
 │     ├─ components/layouts/{public,admin,auth}.blade.php   # dipakai sebagai <x-layouts.public>
 │     ├─ components/              # seo, site-header, site-footer, theme-toggle, project-card, chart-bar, ...
@@ -200,8 +200,8 @@ Fitur registrasi, reset password via email, verifikasi email, update profil, dan
 | GET | `/admin/keamanan/kode-pemulihan` | Lihat kode pemulihan (`password.confirm`) | US-12 |
 | resource | `/admin/proyek` | index, create, store, edit, update, destroy | US-13 |
 | POST | `/admin/proyek/{project}/gambar` | Upload 1 screenshot (→ service) | US-13 |
-| PATCH | `/admin/proyek/{project}/gambar/urutan` | Ubah urutan & sampul | US-13 |
-| PATCH/DELETE | `/admin/media/{media}` | Ubah alt / hapus file + baris | US-13/14/18 |
+| PATCH | `/admin/proyek/{project}/gambar` | Ubah urutan, sampul & alt semua screenshot (satu form, tanpa JS) | US-13 |
+| DELETE | `/admin/media/{media}` | Hapus file + baris (alt diubah lewat form pemiliknya) | US-13/14/18 |
 | resource | `/admin/artikel` | CRUD artikel (+ upload sampul) | US-14 |
 | POST | `/admin/markdown/pratinjau` | Render Markdown → HTML tersanitasi | US-14 |
 | resource | `/admin/kategori`, `/admin/tag` | CRUD (kategori terpakai tidak bisa dihapus) | US-14 |
