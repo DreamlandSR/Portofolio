@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Public\AboutController;
+use App\Http\Controllers\Public\BlogController;
 use App\Http\Controllers\Public\CvController;
+use App\Http\Controllers\Public\FeedController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\ProjectController;
 use Illuminate\Support\Facades\Route;
@@ -17,3 +19,11 @@ Route::get('/cv/unduh', CvController::class)
 
 Route::get('/proyek', [ProjectController::class, 'index'])->name('proyek.index');
 Route::get('/proyek/{project:slug}', [ProjectController::class, 'show'])->name('proyek.show');
+
+Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
+Route::get('/blog/kategori/{category:slug}', [BlogController::class, 'category'])->name('blog.kategori');
+Route::get('/blog/tag/{tag:slug}', [BlogController::class, 'tag'])->name('blog.tag');
+// Sebelum /blog/{slug} agar "rss" tidak dianggap slug artikel (slug "rss" juga ditolak di PostRequest).
+Route::view('/blog/rss', 'public.blog.rss')->name('blog.rss');
+Route::get('/blog/{post:slug}', [BlogController::class, 'show'])->name('blog.show');
+Route::get('/feed', FeedController::class)->name('feed');

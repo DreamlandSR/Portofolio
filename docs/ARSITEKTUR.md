@@ -95,7 +95,7 @@ web/
 ├─ database/{migrations,factories,seeders}/   # seeder dummy untuk lokal/staging
 ├─ resources/
 │  ├─ css/app.css                 # Tailwind 4, token warna terang/gelap
-│  ├─ js/app.js, theme.js, nav.js, confirm.js, admin/markdown-preview.js
+│  ├─ js/app.js, theme.js, nav.js, confirm.js, busy.js, copy.js, admin/markdown-preview.js
 │  └─ views/
 │     ├─ components/layouts/{public,admin,auth}.blade.php   # dipakai sebagai <x-layouts.public>
 │     ├─ components/              # seo, site-header, site-footer, theme-toggle, project-card, chart-bar, ...
@@ -179,7 +179,8 @@ Tabel ringkasan harian bisa ditambah nanti bila query > 200 ms.
 | GET | `/blog/kategori/{category:slug}` | Per kategori | US-05 |
 | GET | `/blog/tag/{tag:slug}` | Per tag | US-05 |
 | GET | `/blog/{post:slug}` | Detail (404 jika draf) | US-06 |
-| GET | `/feed` | RSS 2.0 | US-07 |
+| GET | `/blog/rss` | Penjelasan cara berlangganan + alamat feed (slug artikel `rss` dicadangkan) | US-07 |
+| GET | `/feed` | RSS 2.0 (`application/rss+xml`, tanpa XSLT: sudah dihapus di Chrome 158 dan diberi peringatan di Edge) | US-07 |
 | GET | `/kontak` | Form kontak | US-08 |
 | POST | `/kontak` | Kirim pesan (`throttle:contact` = 3/10 menit/IP, honeypot) | US-08 |
 | GET | `/kebijakan-privasi` | Kebijakan Privasi (route `privasi`) | US-11 |
