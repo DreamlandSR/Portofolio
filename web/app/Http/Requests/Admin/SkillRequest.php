@@ -58,6 +58,7 @@ class SkillRequest extends FormRequest
         return [
             'name' => 'nama',
             'group' => 'kelompok',
+            'level' => 'tingkat',
             'is_primary' => 'utama',
             'sort_order' => 'urutan',
         ];

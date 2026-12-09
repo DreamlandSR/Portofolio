@@ -3,9 +3,12 @@
 namespace Database\Seeders;
 
 use App\Enums\SkillGroup;
+use App\Models\Education;
+use App\Models\Experience;
 use App\Models\Profile;
 use App\Models\Skill;
 use App\Models\User;
+use App\Services\MarkdownRenderer;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -50,6 +53,15 @@ class DatabaseSeeder extends Seeder
             'is_primary' => $k[3],
             'sort_order' => $i * 10,
         ]));
+
+        Experience::factory()->ongoing()->create([
+            'position' => 'QA Engineer',
+            'started_on' => '2023-02-01',
+            'description_md' => "Menguji fitur web dan API.\n\n- Menyusun kasus uji\n- Regresi sebelum rilis",
+            'description_html' => app(MarkdownRenderer::class)->render("Menguji fitur web dan API.\n\n- Menyusun kasus uji\n- Regresi sebelum rilis"),
+        ]);
+        Experience::factory()->create(['position' => 'IT Support', 'started_on' => '2020-03-01', 'ended_on' => '2022-12-31']);
+        Education::factory()->create(['degree' => 'S1 Sistem Informasi', 'start_year' => 2016, 'end_year' => 2020]);
 
         $this->command->info('Admin lokal: admin@contoh.test / password-lokal-123 (aktifkan 2FA saat login pertama).');
     }

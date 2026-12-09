@@ -127,3 +127,12 @@ it('menghapus keahlian', function () {
 
     expect(Skill::query()->count())->toBe(0);
 });
+
+it('menampilkan pesan validasi berbahasa Indonesia', function () {
+    $this->actingAs($this->admin)
+        ->post(route('admin.keahlian.store'), dataKeahlian(['level' => '6', 'group' => 'sihir']))
+        ->assertSessionHasErrors([
+            'level' => 'Tingkat harus bernilai antara 1 dan 5.',
+            'group' => 'Kelompok yang dipilih tidak valid.',
+        ]);
+});

@@ -4,6 +4,8 @@
         ['label' => 'Dasbor', 'route' => 'admin.dasbor', 'aktif' => 'admin.dasbor'],
         ['label' => 'Profil', 'route' => 'admin.profil.edit', 'aktif' => 'admin.profil.*'],
         ['label' => 'Keahlian', 'route' => 'admin.keahlian.index', 'aktif' => 'admin.keahlian.*'],
+        ['label' => 'Pengalaman', 'route' => 'admin.pengalaman.index', 'aktif' => 'admin.pengalaman.*'],
+        ['label' => 'Pendidikan', 'route' => 'admin.pendidikan.index', 'aktif' => 'admin.pendidikan.*'],
         ['label' => 'Keamanan', 'route' => 'admin.keamanan', 'aktif' => 'admin.keamanan*'],
     ];
 @endphp
