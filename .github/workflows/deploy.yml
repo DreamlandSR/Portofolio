@@ -1,0 +1,132 @@
+name: deploy
+
+# Staging: otomatis setelah CI (web & service) hijau di main.
+# Produksi: hanya manual (workflow_dispatch) DAN butuh persetujuan di GitHub Environment
+# "production" (Settings → Environments → production → Required reviewers = pemilik).
+on:
+  workflow_run:
+    workflows: [web, service]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Lingkungan tujuan
+        type: choice
+        options: [staging, production]
+        default: staging
+      ref:
+        description: Commit SHA, tag, atau branch (default main)
+        type: string
+        default: main
+
+permissions:
+  contents: read
+  checks: read
+  actions: read
+
+concurrency:
+  group: deploy-${{ github.event.inputs.environment || 'staging' }}
+  cancel-in-progress: false
+
+jobs:
+  siapkan:
+    runs-on: ubuntu-latest
+    # workflow_run: hanya bila run pemicunya sukses (run lain yang gagal tidak memicu deploy).
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    outputs:
+      environment: ${{ steps.tentukan.outputs.environment }}
+      sha: ${{ steps.tentukan.outputs.sha }}
+      lanjut: ${{ steps.ci.outputs.lanjut }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Tentukan lingkungan & commit
+        id: tentukan
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_ENV: ${{ github.event.inputs.environment }}
+          INPUT_REF: ${{ github.event.inputs.ref }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            env_tujuan="$INPUT_ENV"
+            sha="$(git rev-parse --verify "origin/${INPUT_REF}^{commit}" 2>/dev/null || git rev-parse --verify "${INPUT_REF}^{commit}")"
+          else
+            env_tujuan=staging
+            sha="$RUN_SHA"
+          fi
+          echo "environment=$env_tujuan" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "Deploy $sha ke $env_tujuan" >> "$GITHUB_STEP_SUMMARY"
+      - name: Pastikan CI web & service hijau untuk commit ini
+        id: ci
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.tentukan.outputs.sha }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          status() {
+            gh run list --workflow "$1" --commit "$SHA" --json conclusion,status \
+              --jq 'map(select(.status == "completed")) | (map(.conclusion) | if index("success") then "success" elif length > 0 then .[0] else "pending" end)'
+          }
+          web="$(status web.yml)"; svc="$(status service.yml)"
+          echo "CI web=$web service=$svc"
+          if [ "$web" = "success" ] && [ "$svc" = "success" ]; then
+            echo "lanjut=true" >> "$GITHUB_OUTPUT"
+          elif [ "$EVENT" = "workflow_run" ] && { [ "$web" = "pending" ] || [ "$svc" = "pending" ]; }; then
+            # Workflow lain masih berjalan; run deploy berikutnya (dipicu saat ia selesai) yang melanjutkan.
+            echo "lanjut=false" >> "$GITHUB_OUTPUT"
+            echo "Menunggu CI lain selesai; deploy dilanjutkan oleh run berikutnya." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::error::CI untuk $SHA belum hijau (web=$web, service=$svc). Deploy dibatalkan."
+            exit 1
+          fi
+
+  deploy:
+    needs: siapkan
+    if: needs.siapkan.outputs.lanjut == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ needs.siapkan.outputs.environment }}
+      url: ${{ vars.SITE_URL }}
+    timeout-minutes: 45
+    steps:
+      - name: Siapkan SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_deploy
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_deploy ~/.ssh/known_hosts
+
+      - name: Deploy di VM (build, migrasi, pindah rilis, cek /health & beranda)
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          ENV_TUJUAN: ${{ needs.siapkan.outputs.environment }}
+          SHA: ${{ needs.siapkan.outputs.sha }}
+        run: |
+          ssh -i ~/.ssh/id_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            "deploy@${SSH_HOST}" "sudo /usr/local/sbin/portofolio-deploy ${ENV_TUJUAN} ${SHA}"
+
+      - name: Cek dari luar (HTTPS, beranda, /up, sitemap)
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          BASIC_AUTH: ${{ secrets.STAGING_BASIC_AUTH }}
+        run: |
+          auth=()
+          if [ -n "$BASIC_AUTH" ]; then auth=(-u "$BASIC_AUTH"); fi
+          for jalur in / /up /sitemap.xml; do
+            kode="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 "${auth[@]}" "${SITE_URL}${jalur}")"
+            echo "${SITE_URL}${jalur} -> $kode"
+            [ "$kode" = "200" ] || { echo "::error::${jalur} mengembalikan $kode"; exit 1; }
+          done
+          hsts="$(curl -sSI --max-time 15 "${auth[@]}" "${SITE_URL}/" | grep -i '^strict-transport-security' || true)"
+          [ -n "$hsts" ] || { echo "::error::header HSTS tidak ada"; exit 1; }
+
+      - name: Hapus kunci SSH
+        if: always()
+        run: rm -f ~/.ssh/id_deploy

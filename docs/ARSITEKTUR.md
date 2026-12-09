@@ -307,7 +307,7 @@ Target cakupan: semua kriteria penerimaan PRD punya minimal satu test otomatis, 
 |---|---|---|
 | local | Windows + Laragon; `composer run dev` + `cargo run` | DB `portofolio_web` & `portofolio_service`, `MAIL_MAILER=log`, data dummy dari seeder |
 | staging | VM yang sama, vhost `staging.<domain>`, DB `*_staging`, service port `127.0.0.1:8091` | Data dummy; dilindungi HTTP Basic Auth di Nginx + `noindex` |
-| production | VM Oracle Cloud Always Free (Ubuntu 24.04, ARM64) | Nginx + PHP-FPM 8.4 + MySQL 8 + systemd unit: `portofolio-service`, `portofolio-queue`; cron `schedule:run`. Batas upload: Nginx `client_max_body_size 8m`, PHP `upload_max_filesize=8M`, `post_max_size=8M` (CV ≤ 5 MB, gambar ≤ 6 MB) |
+| production | VM Oracle Cloud Always Free (Ubuntu 24.04, ARM64) | Nginx + PHP-FPM 8.4 + MySQL 8 + systemd unit: `portofolio-service@production`, `portofolio-queue@production`; cron `schedule:run`. Batas upload: Nginx `client_max_body_size 8m`, PHP `upload_max_filesize=8M`, `post_max_size=8M` (CV ≤ 5 MB, gambar ≤ 6 MB) |
 
 ### Cache & kompresi Nginx (hasil audit T-19, diterapkan di T-20)
 - **Kompresi**: `gzip on` (atau brotli bila tersedia) untuk `text/html text/css application/javascript application/json application/xml application/rss+xml image/svg+xml text/plain`, `gzip_vary on`, `gzip_min_length 1024`. Tanpa kompresi CSS 74 KB menunda FCP ±1 detik di Lighthouse mobile.
@@ -319,11 +319,14 @@ Target cakupan: semua kriteria penerimaan PRD punya minimal satu test otomatis, 
 - Hasil audit lokal (Nginx disimulasikan dengan proxy gzip + header di atas): Lighthouse mobile Performance 97–99, Accessibility/Best Practices/SEO 100 di Beranda, `/proyek`, detail proyek, detail artikel.
 
 ### Deploy
-- Workflow `deploy.yml` dipicu manual (`workflow_dispatch`) dengan GitHub Environment `production` yang **membutuhkan persetujuan** (sesuai Fase 6). Staging boleh otomatis dari `main`.
-- Langkah: SSH ke VM → `git pull` tag rilis → `composer install --no-dev -o` → `npm ci && npm run build` → `php artisan migrate --force` → cache config/route/view → `cargo build --release` (VM ARM 4 core cukup) → restart systemd → cek `/health` dan beranda.
-- Rollback: deploy tag sebelumnya; migrasi memiliki `down()` (web) dan `*.down.sql` (service).
-- Backup harian: `mysqldump` kedua DB + arsip `storage/app`, disimpan 7 hari di VM dan disalin ke Oracle Object Storage (gratis).
-- Monitoring: pemantau uptime gratis (mis. UptimeRobot) ke beranda; log Laravel `daily` + journald untuk service. Error tracking (mis. Sentry free) diputuskan di Fase 6.
+- Berkas: `deploy/` (Nginx, PHP-FPM, systemd, cron, contoh env, script); prosedur lengkap di `docs/OPERASIONAL.md`.
+- Workflow `deploy.yml`: staging otomatis setelah CI `web` & `service` hijau di `main`; produksi hanya `workflow_dispatch` dengan GitHub Environment `production` yang **membutuhkan persetujuan** (Fase 6). Actions SSH sebagai user `deploy` yang hanya boleh menjalankan `sudo portofolio-deploy|portofolio-rollback`.
+- Rilis per direktori: `/srv/portofolio/<env>/releases/<waktu>-<sha>` + symlink `current` (atomik); `.env` & `storage` di `shared/`. Langkah: `git archive` → `composer install --no-dev` → `npm ci && npm run build` → `cargo build --release --locked` (cache target di `shared/`) → `migrate --force` → `optimize` → pindah symlink → reload PHP-FPM, restart service & queue → cek `/health` + beranda HTTPS. Cek gagal → otomatis kembali ke rilis sebelumnya.
+- Isolasi: user sistem per lingkungan (`portofolio-production`, `portofolio-staging`), pool PHP-FPM & unit systemd terpisah (`portofolio-service@<env>`, `portofolio-queue@<env>`, dengan pengerasan systemd); user DB per layanan per lingkungan dengan hak hanya pada DB-nya.
+- Rollback: `portofolio-rollback <env> [rilis]` (5 rilis disimpan); migrasi tidak di-rollback otomatis, jadi migrasi dibuat kompatibel mundur.
+- Backup harian 02:30 UTC: `mysqldump` kedua DB + arsip `storage/app` + SHA256SUMS, 7 hari di VM dan disalin ke Oracle Object Storage lewat remote rclone `crypt` (terenkripsi di sisi klien). `web.env` tidak ikut; `APP_KEY` disimpan pemilik. Restore: `portofolio-restore` (menolak backup lingkungan lain & checksum rusak).
+- Monitoring: UptimeRobot ke beranda & `/up`; log Laravel `daily` (14 hari) + journald untuk service & queue. Error tracking (Sentry) opsional, belum dipasang.
+- CI `infra.yml`: shellcheck script `deploy/`, actionlint, `nginx -t` untuk vhost.
 
 ## 13. Risiko teknis & mitigasi
 | Risiko | Mitigasi |
