@@ -295,17 +295,17 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
   - [x] Test: unit hash/UA/referrer; integrasi `#[sqlx::test]`: event tersimpan, bot diabaikan, dua event IP+UA sama di hari sama → hash sama, beda hari → beda; retensi.
 
 ## T-16b: Middleware kunjungan + event unduh CV
-- Status: todo
+- Status: review
 - Layanan: web
 - Branch: `feat/T-16b-catat-kunjungan`
 - User story: US-21, US-02
 - Kriteria penerimaan:
-  - [ ] `ServiceClient::recordEvent()` sesuai kontrak.
-  - [ ] Middleware `RecordPageView` di grup route publik: hanya GET dengan respons 200 HTML; tidak untuk `/admin`, `/feed`, `/sitemap.xml`, `/robots.txt`, aset; dikirim lewat `defer()`; path tanpa query string.
-  - [ ] `/cv/unduh` mengirim event `cv_download` (bukan `pageview`).
-  - [ ] Service mati/timeout → halaman tetap 200, error dicatat ke log tanpa IP/UA.
-  - [ ] `TrustProxies` dikonfigurasi agar IP klien benar di belakang Nginx.
-  - [ ] Test dengan `Http::fake()`: event terkirim dengan payload benar, tidak terkirim untuk admin/404/feed, service error tidak memengaruhi respons.
+  - [x] `ServiceClient::recordEvent()` sesuai kontrak.
+  - [x] Middleware `RecordPageView` di grup route publik: hanya GET dengan respons 200 HTML; tidak untuk `/admin`, `/feed`, `/sitemap.xml`, `/robots.txt`, aset; dikirim lewat `defer()`; path tanpa query string.
+  - [x] `/cv/unduh` mengirim event `cv_download` (bukan `pageview`).
+  - [x] Service mati/timeout → halaman tetap 200, error dicatat ke log tanpa IP/UA.
+  - [x] `TrustProxies` dikonfigurasi agar IP klien benar di belakang Nginx.
+  - [x] Test dengan `Http::fake()`: event terkirim dengan payload benar, tidak terkirim untuk admin/404/feed, service error tidak memengaruhi respons.
 
 ## T-17a: Endpoint statistik
 - Status: todo

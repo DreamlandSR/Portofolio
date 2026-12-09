@@ -249,3 +249,46 @@ describe('optimizeImage()', function () {
             ->and($e->errorCode)->toBe('unsupported_media_type');
     });
 });
+
+describe('recordEvent()', function () {
+    it('mengirim JSON event sesuai kontrak dengan timeout event', function () {
+        $opsi = [];
+        Http::fake(function (Request $request, array $options) use (&$opsi) {
+            $opsi = $options;
+
+            return Http::response(['recorded' => true], 202);
+        });
+
+        $tercatat = klien()->recordEvent('pageview', '/proyek', 'https://www.linkedin.com/', 'Mozilla/5.0', '203.0.113.10', '2026-12-12T08:00:00+00:00');
+
+        expect($tercatat)->toBeTrue()
+            ->and($opsi['timeout'])->toBe(ServiceClient::TIMEOUT_EVENT);
+        Http::assertSent(fn (Request $r) => $r->url() === 'http://127.0.0.1:8090/v1/events'
+            && $r->method() === 'POST'
+            && $r->isJson()
+            && $r->hasHeader('Authorization', 'Bearer '.TOKEN_UJI)
+            && $r->data() === [
+                'kind' => 'pageview',
+                'path' => '/proyek',
+                'referrer' => 'https://www.linkedin.com/',
+                'user_agent' => 'Mozilla/5.0',
+                'ip' => '203.0.113.10',
+                'occurred_at' => '2026-12-12T08:00:00+00:00',
+            ]);
+    });
+
+    it('tidak mengirim referrer dan occurred_at yang kosong', function () {
+        Http::fake(['*' => Http::response(['recorded' => false], 202)]);
+
+        expect(klien()->recordEvent('cv_download', '/cv/unduh', null, 'UA', '2001:db8::1', null))->toBeFalse();
+
+        Http::assertSent(fn (Request $r) => ! array_key_exists('referrer', $r->data()) && ! array_key_exists('occurred_at', $r->data()));
+    });
+
+    it('melempar ServiceUnavailable bila respons tidak sesuai kontrak', function () {
+        Http::fake(['*' => Http::response(['ok' => 1], 202)]);
+
+        expect(tangkap(fn () => klien()->recordEvent('pageview', '/', null, 'UA', '1.2.3.4', null)))
+            ->toBeInstanceOf(ServiceUnavailable::class);
+    });
+});
