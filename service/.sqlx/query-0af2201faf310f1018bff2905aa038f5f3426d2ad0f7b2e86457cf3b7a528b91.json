@@ -1,0 +1,12 @@
+{
+  "db_name": "MySQL",
+  "query": "INSERT IGNORE INTO daily_salts (day, salt, created_at) VALUES (?, ?, ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": []
+  },
+  "hash": "0af2201faf310f1018bff2905aa038f5f3426d2ad0f7b2e86457cf3b7a528b91"
+}

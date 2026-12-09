@@ -36,8 +36,25 @@ jobs:
       - uses: taiki-e/install-action@v2
         with:
           tool: cargo-deny
+      - name: Cache sqlx-cli
+        id: cache-sqlx
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin/sqlx
+            ~/.cargo/bin/cargo-sqlx
+          key: sqlx-cli-0.9.1-mysql-rustls-${{ runner.os }}
+      - name: Pasang sqlx-cli
+        if: steps.cache-sqlx.outputs.cache-hit != 'true'
+        run: cargo install sqlx-cli --version 0.9.1 --no-default-features --features mysql,rustls --locked
       - name: Format
         run: cargo fmt --check
+      - name: Migrasi ke database CI
+        run: sqlx migrate run
+      - name: Metadata query .sqlx/ sesuai kode (cargo sqlx prepare --check)
+        env:
+          SQLX_OFFLINE: 'false'
+        run: cargo sqlx prepare --check
       - name: Lint (clippy)
         run: cargo clippy --all-targets -- -D warnings
       - name: Test

@@ -28,6 +28,8 @@ async fn main() -> anyhow::Result<()> {
         .await
         .context("gagal menjalankan migrasi")?;
 
+    service::jobs::retention::mulai(pool.clone(), config.events.retention_days);
+
     let listener = tokio::net::TcpListener::bind(config.addr)
         .await
         .with_context(|| format!("gagal bind ke {}", config.addr))?;
@@ -35,7 +37,9 @@ async fn main() -> anyhow::Result<()> {
 
     axum::serve(
         listener,
-        service::app(AppState::new(pool, config.service_token, config.image)),
+        service::app(
+            AppState::new(pool, config.service_token, config.image).with_events(config.events),
+        ),
     )
     .with_graceful_shutdown(async {
         tokio::signal::ctrl_c().await.ok();

@@ -268,7 +268,7 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
   - [x] Test: sukses tersimpan terenkripsi (nilai mentah di DB ≠ plaintext), validasi, honeypot, throttle ke-4 → 429.
 
 ## T-15: Kotak masuk pesan + notifikasi email + retensi
-- Status: review
+- Status: done
 - Layanan: web
 - Branch: `feat/T-15-kotak-masuk`
 - User story: US-19
@@ -280,19 +280,19 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
   - [x] Test: `Notification::fake` terkirim saat pesan dibuat; prune menghapus pesan > 12 bulan dan menyisakan yang lebih baru; otorisasi.
 
 ## T-16a: Endpoint pencatatan event
-- Status: todo
+- Status: review
 - Layanan: service
 - Branch: `feat/T-16a-event-kunjungan`
 - User story: US-21
 - Kriteria penerimaan:
-  - [ ] Migrasi `events` dan `daily_salts` sesuai ARSITEKTUR §5.2 (reversible).
-  - [ ] `.sqlx/` di-commit (`cargo sqlx prepare`) dan CI menjalankan `cargo sqlx prepare --check` (pasang `sqlx-cli` di workflow).
-  - [ ] `POST /v1/events` sesuai kontrak; validasi (`validator`) → 422 dengan `fields`.
-  - [ ] `visitor_hash = HMAC-SHA256(salt_hari_ini, ip ‖ user_agent)`; salt dibuat acak bila belum ada untuk hari ini (UTC), aman dari race (insert-ignore lalu select).
-  - [ ] Deteksi bot → `{"recorded": false}`; parse device/browser; referrer → host saja, referrer domain sendiri → null.
-  - [ ] IP tidak tersimpan di tabel mana pun dan tidak muncul di log (uji dengan capture `tracing`).
-  - [ ] Tugas retensi harian: hapus event > `EVENTS_RETENTION_DAYS` dan salt selain hari ini.
-  - [ ] Test: unit hash/UA/referrer; integrasi `#[sqlx::test]`: event tersimpan, bot diabaikan, dua event IP+UA sama di hari sama → hash sama, beda hari → beda; retensi.
+  - [x] Migrasi `events` dan `daily_salts` sesuai ARSITEKTUR §5.2 (reversible).
+  - [x] `.sqlx/` di-commit (`cargo sqlx prepare`) dan CI menjalankan `cargo sqlx prepare --check` (pasang `sqlx-cli` di workflow).
+  - [x] `POST /v1/events` sesuai kontrak; validasi (`validator`) → 422 dengan `fields`.
+  - [x] `visitor_hash = HMAC-SHA256(salt_hari_ini, ip ‖ user_agent)`; salt dibuat acak bila belum ada untuk hari ini (UTC), aman dari race (insert-ignore lalu select).
+  - [x] Deteksi bot → `{"recorded": false}`; parse device/browser; referrer → host saja, referrer domain sendiri → null.
+  - [x] IP tidak tersimpan di tabel mana pun dan tidak muncul di log (uji dengan capture `tracing`).
+  - [x] Tugas retensi harian: hapus event > `EVENTS_RETENTION_DAYS` dan salt selain hari ini.
+  - [x] Test: unit hash/UA/referrer; integrasi `#[sqlx::test]`: event tersimpan, bot diabaikan, dua event IP+UA sama di hari sama → hash sama, beda hari → beda; retensi.
 
 ## T-16b: Middleware kunjungan + event unduh CV
 - Status: todo

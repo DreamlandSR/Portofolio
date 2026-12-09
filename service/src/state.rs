@@ -6,7 +6,7 @@ use secrecy::SecretString;
 use sqlx::MySqlPool;
 use tokio::sync::Semaphore;
 
-use crate::config::ImageConfig;
+use crate::config::{EventsConfig, ImageConfig};
 
 #[derive(Clone)]
 pub struct AppState {
@@ -15,6 +15,7 @@ pub struct AppState {
     pub image: ImageConfig,
     /// Membatasi jumlah proses gambar paralel (`IMAGE_CONCURRENCY`).
     pub image_semaphore: Arc<Semaphore>,
+    pub events: Arc<EventsConfig>,
 }
 
 impl AppState {
@@ -24,6 +25,13 @@ impl AppState {
             token: Arc::new(token),
             image_semaphore: Arc::new(Semaphore::new(image.concurrency)),
             image,
+            events: Arc::new(EventsConfig::default()),
         }
+    }
+
+    #[must_use]
+    pub fn with_events(mut self, events: EventsConfig) -> Self {
+        self.events = Arc::new(events);
+        self
     }
 }
