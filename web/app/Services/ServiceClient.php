@@ -19,8 +19,8 @@ use SensitiveParameter;
  * {@see ServiceUnavailable} (sementara; lakukan degradasi halus) atau
  * {@see ServiceRejected} (4xx; permintaan perlu diperbaiki).
  *
- * Method per endpoint ditambahkan di tugas pemakainya: optimizeImage (T-08b),
- * recordEvent (T-16b), stats (T-17b).
+ * Method per endpoint: optimizeImage (T-08b), recordEvent (T-16b),
+ * stats (T-17b).
  */
 final class ServiceClient
 {
@@ -88,6 +88,41 @@ final class ServiceClient
     public function getJson(string $path, array $query, int $timeout): array
     {
         return $this->json($this->kirim(fn (PendingRequest $http) => $http->get($path, $query), $timeout));
+    }
+
+    /**
+     * `POST /v1/events`: catat kunjungan halaman atau unduhan CV. Mengembalikan
+     * `recorded` (false bila service menganggapnya bot).
+     *
+     * @param  'pageview'|'cv_download'  $kind
+     *
+     * @throws ServiceUnavailable
+     * @throws ServiceRejected
+     */
+    public function recordEvent(
+        string $kind,
+        string $path,
+        ?string $referrer,
+        string $userAgent,
+        #[SensitiveParameter] string $ip,
+        ?string $occurredAt,
+    ): bool {
+        $data = array_filter([
+            'kind' => $kind,
+            'path' => $path,
+            'referrer' => $referrer,
+            'user_agent' => $userAgent,
+            'ip' => $ip,
+            'occurred_at' => $occurredAt,
+        ], fn (?string $nilai): bool => $nilai !== null);
+
+        $hasil = $this->json($this->kirim(fn (PendingRequest $http) => $http->asJson()->post('/v1/events', $data), self::TIMEOUT_EVENT));
+
+        if (! is_bool($hasil['recorded'] ?? null)) {
+            throw new ServiceUnavailable('Respons pencatatan event tidak sesuai kontrak.');
+        }
+
+        return $hasil['recorded'];
     }
 
     /**

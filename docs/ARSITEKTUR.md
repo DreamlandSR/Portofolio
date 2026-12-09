@@ -52,7 +52,7 @@ Prinsip:
 | K-03 | **Frontend**: Blade + Tailwind 4 + JS vanilla minimal (toggle tema, menu mobile, pratinjau Markdown). Urutan gambar memakai input angka + radio sampul (tanpa JS, ramah keyboard). Filter proyek memakai form GET biasa (berfungsi tanpa JS) | Livewire/Inertia/SPA (lebih berat, tidak perlu untuk situs konten) |
 | K-04 | **Markdown**: `league/commonmark` dengan `html_input=strip`, `allow_unsafe_links=false`; highlight sintaks server-side (`tempest/highlight`). HTML hasil render disimpan di kolom `*_html` saat konten disimpan | Render setiap request (boros); highlight.js di klien (menambah JS) |
 | K-05 | **Grafik dashboard**: komponen Blade yang menghasilkan SVG + tabel data (aksesibel, tanpa library JS) | Chart.js (tambahan ±200 KB JS) |
-| K-06 | **Pencatatan kunjungan**: server-side. Middleware `RecordPageView` di grup route publik mengirim event lewat `defer()` (setelah respons terkirim), timeout 2 detik, error ditelan dan dicatat ke log | Beacon JS (tidak jalan tanpa JS, perlu endpoint publik baru) |
+| K-06 | **Pencatatan kunjungan**: server-side. Middleware `RecordPageView` di grup route publik mengirim event lewat `defer()` (setelah respons terkirim; di PHP-FPM koneksi klien ditutup lebih dulu), timeout 2 detik, error ditelan dan dicatat ke log tanpa IP/UA. Kunjungan admin yang login tidak dicatat | Beacon JS (tidak jalan tanpa JS, perlu endpoint publik baru) |
 | K-07 | **Hash pengunjung**: dihitung di service: `HMAC-SHA256(salt_harian, ip ‖ user_agent)`. Salt acak dibuat per hari (UTC) dan **salt kemarin dihapus** sehingga hash tidak bisa dibalik atau dikaitkan antarhari. IP tidak pernah disimpan atau di-log | Hash di web (salt tersebar di dua tempat) |
 | K-08 | **Pengunjung unik per minggu/bulan** = jumlah pengunjung unik harian (konsekuensi salt harian). Dijelaskan di dashboard | Cookie/ID persisten (melanggar keputusan privasi PRD) |
 | K-09 | **Optimasi gambar**: sinkron. Web mengirim multipart ke `POST /v1/images/optimize`; service mengembalikan JSON berisi dua WebP (base64). Web menyimpan file dengan nama UUID | Service menulis ke disk bersama (melanggar batas layanan); antrean (ditunda di PRD) |
@@ -260,7 +260,7 @@ Batas service: body maksimum 7 MB khusus endpoint gambar (64 KB untuk lainnya); 
 | `SERVICE_URL=http://127.0.0.1:8090`, `SERVICE_TOKEN` | |
 | `MAIL_MAILER` (`resend`/`smtp`/`log`), `RESEND_API_KEY`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | lokal: `log`; **produksi wajib `resend`/`smtp`** (mailer `log` menulis isi email berdata pribadi ke log; aplikasi memberi peringatan di log bila terjadi) |
 | `ADMIN_NOTIFY_EMAIL` | tujuan notifikasi pesan kontak |
-| `TRUSTED_PROXIES` | `127.0.0.1` (Nginx) agar IP klien benar |
+| `TRUSTED_PROXIES` | `127.0.0.1` (Nginx) agar IP klien benar; dibaca `config/trustedproxy.php` (aman untuk `config:cache`). Kosong = header X-Forwarded-* diabaikan |
 | `LOG_CHANNEL`, `LOG_LEVEL` | produksi: `daily`, `warning` |
 
 ### service/.env
