@@ -8,8 +8,9 @@ Monorepo website Portofolio:
 | `service/` | Rust (Axum): layanan API internal |
 | `docs/` | PRD, arsitektur, daftar tugas, kontrak API (`api/openapi.yaml`) |
 | `.agents/skills/` | Skill agent: `alur-pembuatan-website`, `review-standar-website` |
-| `.github/workflows/` | CI: web, service, api (lint OpenAPI), secrets |
+| `.github/workflows/` | CI: web, service, api (lint OpenAPI), infra (shellcheck, nginx -t), secrets; `deploy` (staging otomatis, produksi dengan persetujuan) |
 | `scripts/` | Script setup lingkungan lokal |
+| `deploy/` | Konfigurasi server (Nginx, PHP-FPM, systemd, cron) + script provisioning, deploy, rollback, backup, restore |
 
 Aturan untuk agent AI ada di `AGENTS.md` (root), `web/AGENTS.md`, dan `service/AGENTS.md`.
 
@@ -75,6 +76,15 @@ cargo test
 # root (bila docs/api berubah)
 npx --yes @redocly/cli@2.88.0 lint --config docs/api/redocly.yaml docs/api/openapi.yaml
 ```
+
+## Deploy & operasional
+
+Server: 1 VM Oracle Cloud (Ubuntu 24.04 ARM64) dengan lingkungan `staging` dan `production`.
+Pemasangan, deploy, rollback, backup/restore, dan penanganan insiden: **`docs/OPERASIONAL.md`**.
+
+- Staging ter-deploy otomatis setelah CI hijau di `main`.
+- Produksi: GitHub Actions → *deploy* → Run workflow → `production` — **butuh persetujuan pemilik**.
+- Rahasia hanya di server (`/srv/portofolio/<env>/shared/*.env`) dan GitHub Secrets.
 
 ## Alur kerja dengan agent
 

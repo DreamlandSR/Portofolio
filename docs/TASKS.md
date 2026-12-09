@@ -350,7 +350,7 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
   - [x] Test: sitemap valid XML & tanpa draf; robots berisi `Disallow: /admin`; meta OG ada di detail proyek/artikel.
 
 ## T-19: Audit aksesibilitas & performa
-- Status: review
+- Status: done
 - Layanan: web
 - Branch: `fix/T-19-a11y-performa`
 - User story: KPI Lighthouse, kebutuhan non-fungsional PRD §6
@@ -364,15 +364,15 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
 - Catatan teknis: jalankan skill `review-standar-website` di akhir tugas ini.
 
 ## T-20: Infrastruktur staging/produksi & deploy
-- Status: todo
+- Status: review (bagian agent selesai & diuji di container Ubuntu 24.04; sisa butuh VM & domain pemilik)
 - Layanan: repo (konfigurasi server untuk web & service; tanpa perubahan kode aplikasi)
 - Branch: `chore/T-20-infrastruktur`
 - User story: PRD §6, Fase 6 skill alur
 - Kriteria penerimaan:
-  - [ ] `deploy/`: konfigurasi Nginx (TLS, HSTS, cache aset, Basic Auth staging), pool PHP-FPM, unit systemd `portofolio-service` & `portofolio-queue`, cron `schedule:run`, contoh `.env.production` tanpa nilai asli.
-  - [ ] Script provisioning VM (Ubuntu 24.04 ARM64): paket, user DB terpisah per layanan dengan hak minimum, firewall (hanya 22/80/443; 8090 & 3306 tertutup).
-  - [ ] Script backup harian (mysqldump kedua DB + `storage/app`, retensi 7 hari, salin ke Object Storage) + prosedur restore yang sudah diuji di staging.
-  - [ ] `.github/workflows/deploy.yml`: staging otomatis dari `main`; produksi `workflow_dispatch` dengan Environment `production` yang butuh persetujuan; cek `/health` & beranda setelah deploy; prosedur rollback terdokumentasi.
-  - [ ] Pemantau uptime terpasang; dokumen serah terima (`docs/OPERASIONAL.md`).
-  - [ ] Checklist Fase 6 terpenuhi; **deploy produksi hanya setelah persetujuan eksplisit pemilik**.
+  - [x] `deploy/`: konfigurasi Nginx (TLS, HSTS, cache aset, Basic Auth staging), pool PHP-FPM, unit systemd `portofolio-service` & `portofolio-queue`, cron `schedule:run`, contoh `.env.production` tanpa nilai asli.
+  - [x] Script provisioning VM (Ubuntu 24.04 ARM64): paket, user DB terpisah per layanan dengan hak minimum, firewall (hanya 22/80/443; 8090 & 3306 tertutup).
+  - [ ] Script backup harian (mysqldump kedua DB + `storage/app`, retensi 7 hari, salin ke Object Storage) + prosedur restore yang sudah diuji di staging. — script & prosedur selesai, restore lulus di container; ⏳ uji ulang di staging VM + rclone ke Object Storage (pemilik).
+  - [x] `.github/workflows/deploy.yml`: staging otomatis dari `main`; produksi `workflow_dispatch` dengan Environment `production` yang butuh persetujuan; cek `/health` & beranda setelah deploy; prosedur rollback terdokumentasi.
+  - [ ] Pemantau uptime terpasang; dokumen serah terima (`docs/OPERASIONAL.md`). — dokumen selesai; ⏳ UptimeRobot dipasang pemilik (OPERASIONAL §7).
+  - [ ] Checklist Fase 6 terpenuhi; **deploy produksi hanya setelah persetujuan eksplisit pemilik**. — status per butir di OPERASIONAL §10; ⏳ deploy pertama menunggu VM, domain, dan persetujuan pemilik.
 - Catatan teknis: membutuhkan akun Oracle Cloud & domain/subdomain dari pemilik (tidak dikerjakan agent tanpa akses).

@@ -12,6 +12,8 @@ export default defineConfig({
                 // Hanya WOFF2 (subset latin, lisensi OFL) disimpan di repo: tanpa unduhan saat build
                 // dan tanpa @font-face WOFF ganda yang membuat browser mengunduh font dua kali.
                 local('Instrument Sans', {
+                    // Butuh paket opsional "fontaine" (tidak dipasang); CLS terukur 0 tanpa fallback teroptimasi.
+                    optimizedFallbacks: false,
                     variants: [
                         { src: 'resources/fonts/instrument-sans-400.woff2', weight: 400 },
                         { src: 'resources/fonts/instrument-sans-500.woff2', weight: 500 },

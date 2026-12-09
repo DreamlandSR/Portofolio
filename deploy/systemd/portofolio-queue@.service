@@ -1,0 +1,35 @@
+# Worker antrean Laravel (notifikasi email pesan kontak). Instance = lingkungan.
+[Unit]
+Description=Portofolio queue worker (%i)
+After=network-online.target mysql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=portofolio-%i
+Group=portofolio-%i
+WorkingDirectory=/srv/portofolio/%i/current/web
+# --max-time: worker berhenti tiap jam & dinyalakan ulang systemd (melepas memori, memuat kode rilis terbaru).
+ExecStart=/usr/bin/php artisan queue:work --sleep=3 --tries=3 --backoff=60 --max-time=3600
+Restart=always
+RestartSec=5
+TimeoutStopSec=70
+KillSignal=SIGTERM
+MemoryMax=512M
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ReadWritePaths=/srv/portofolio/%i/shared/storage
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

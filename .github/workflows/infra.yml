@@ -1,0 +1,40 @@
+name: infra
+on:
+  pull_request:
+    paths: ['deploy/**', '.github/workflows/**']
+  push:
+    branches: [main]
+    paths: ['deploy/**', '.github/workflows/**']
+
+permissions:
+  contents: read
+
+jobs:
+  periksa:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: shellcheck script deploy/
+        run: shellcheck -x -s bash deploy/scripts/*.sh
+
+      - name: actionlint
+        run: |
+          bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12
+          ./actionlint -no-color
+
+      - name: nginx -t (vhost production & staging dengan sertifikat uji)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends nginx
+          sudo install -m 0644 deploy/nginx/snippets/*.conf /etc/nginx/snippets/
+          for env in production staging; do
+            sed 's/__DOMAIN__/contoh.test/g' "deploy/nginx/portofolio-${env}.conf" | sudo tee "/etc/nginx/sites-enabled/portofolio-${env}.conf" >/dev/null
+          done
+          for n in contoh.test staging.contoh.test; do
+            sudo mkdir -p "/etc/letsencrypt/live/$n"
+            sudo openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=$n" \
+              -keyout "/etc/letsencrypt/live/$n/privkey.pem" -out "/etc/letsencrypt/live/$n/fullchain.pem" 2>/dev/null
+          done
+          sudo touch /etc/nginx/portofolio-staging.htpasswd
+          sudo nginx -t

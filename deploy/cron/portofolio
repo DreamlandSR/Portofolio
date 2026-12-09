@@ -1,0 +1,10 @@
+# /etc/cron.d/portofolio — dipasang oleh deploy/scripts/provision.sh.
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# Penjadwal Laravel (retensi pesan kontak, dll.) per lingkungan.
+* * * * * portofolio-production cd /srv/portofolio/production/current/web && php artisan schedule:run >/dev/null 2>&1
+* * * * * portofolio-staging    cd /srv/portofolio/staging/current/web && php artisan schedule:run >/dev/null 2>&1
+
+# Backup harian 02:30 UTC (kedua DB produksi + storage/app), retensi 7 hari, salin ke Object Storage.
+30 2 * * * root /usr/local/sbin/portofolio-backup production >>/var/log/portofolio-backup.log 2>&1

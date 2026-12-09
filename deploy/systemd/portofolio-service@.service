@@ -1,0 +1,39 @@
+# Service Rust (Axum). Instance = lingkungan: portofolio-service@production, portofolio-service@staging.
+# Port dari SERVICE_ADDR di service.env: production 127.0.0.1:8090, staging 127.0.0.1:8091 (tidak dibuka di firewall).
+[Unit]
+Description=Portofolio service (%i)
+After=network-online.target mysql.service
+Wants=network-online.target
+Requires=mysql.service
+
+[Service]
+Type=simple
+User=portofolio-%i
+Group=portofolio-%i
+WorkingDirectory=/srv/portofolio/%i/current/service
+EnvironmentFile=/srv/portofolio/%i/shared/service.env
+ExecStart=/srv/portofolio/%i/current/bin/service
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=20
+MemoryMax=1G
+
+# Pengerasan: service tidak menulis berkas apa pun (log ke journald).
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
