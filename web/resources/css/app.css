@@ -118,6 +118,9 @@ html:not(.js) .js-only {
     .konten > * + * {
         margin-top: 1.25em;
     }
+    .konten > :first-child {
+        margin-top: 0;
+    }
     .konten h2 {
         margin-top: 2em;
         font-size: 1.375rem;

@@ -215,7 +215,7 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
   - [x] Cek manual 360 px & keyboard pada filter.
 
 ## T-11: Beranda & Tentang
-- Status: review
+- Status: done
 - Layanan: web
 - Branch: `feat/T-11-beranda-tentang`
 - User story: US-01, US-02
@@ -226,16 +226,16 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
   - [x] Test: tiap bagian tampil/tersembunyi sesuai data; urutan benar.
 
 ## T-12: Kelola blog (artikel, kategori, tag, pratinjau)
-- Status: todo
+- Status: review
 - Layanan: web
 - Branch: `feat/T-12-kelola-blog`
 - User story: US-14
 - Kriteria penerimaan:
-  - [ ] Migrasi + model `Category`, `Tag`, `Post`, pivot `post_tag`, factory.
-  - [ ] Admin CRUD kategori & tag (kategori terpakai tidak bisa dihapus, pesan jelas).
-  - [ ] Admin CRUD artikel: field sesuai PRD, Markdown → `body_html`, `reading_minutes` dihitung, `published_at` saat pertama terbit, sampul opsional via `MediaService`.
-  - [ ] `POST /admin/markdown/pratinjau` (CSRF, admin saja, throttle) mengembalikan HTML tersanitasi; tab pratinjau di form.
-  - [ ] Form Request + Policy; test CRUD, penghapusan kategori terpakai ditolak, pratinjau tersanitasi, otorisasi.
+  - [x] Migrasi + model `Category`, `Tag`, `Post`, pivot `post_tag`, factory.
+  - [x] Admin CRUD kategori & tag (kategori terpakai tidak bisa dihapus, pesan jelas).
+  - [x] Admin CRUD artikel: field sesuai PRD, Markdown → `body_html`, `reading_minutes` dihitung, `published_at` saat pertama terbit, sampul opsional via `MediaService`.
+  - [x] `POST /admin/markdown/pratinjau` (CSRF, admin saja, throttle) mengembalikan HTML tersanitasi; tab pratinjau di form.
+  - [x] Form Request + Policy; test CRUD, penghapusan kategori terpakai ditolak, pratinjau tersanitasi, otorisasi.
 
 ## T-13: Blog publik + RSS
 - Status: todo

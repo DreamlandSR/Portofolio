@@ -7,7 +7,7 @@
 <x-form.field name="title" label="Judul" :value="$proyek->title" maxlength="150" required />
 <x-form.field name="slug" label="Slug" :value="$proyek->slug" maxlength="160" pattern="[a-z0-9]+(-[a-z0-9]+)*" hint="Dipakai di URL /proyek/slug. Kosongkan untuk dibuat dari judul." />
 <x-form.textarea name="summary" label="Ringkasan" :value="$proyek->summary" rows="3" maxlength="300" hint="Tampil di kartu daftar proyek. Maksimal 300 karakter." required />
-<x-form.textarea name="description_md" label="Deskripsi (Markdown)" :value="$proyek->description_md" rows="12" class="font-mono text-sm" hint="HTML mentah tidak didukung." />
+<x-form.textarea name="description_md" label="Deskripsi (Markdown)" pratinjau :value="$proyek->description_md" rows="12" class="font-mono text-sm" hint="HTML mentah tidak didukung." />
 <x-form.textarea name="role" label="Peran saya" :value="$proyek->role" rows="3" maxlength="2000" />
 
 <div class="grid gap-6 sm:grid-cols-2">

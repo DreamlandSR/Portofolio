@@ -1,9 +1,12 @@
 <?php
 
+use App\Models\Category;
 use App\Models\Education;
 use App\Models\Experience;
+use App\Models\Post;
 use App\Models\Project;
 use App\Models\Skill;
+use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Auth\Middleware\Authorize;
 
@@ -39,6 +42,20 @@ function aksiKontenAdmin(): array
         'proyek edit' => ['get', fn () => route('admin.proyek.edit', Project::factory()->create())],
         'proyek update' => ['put', fn () => route('admin.proyek.update', Project::factory()->create())],
         'proyek destroy' => ['delete', fn () => route('admin.proyek.destroy', Project::factory()->create())],
+        'artikel index' => ['get', fn () => route('admin.artikel.index')],
+        'artikel create' => ['get', fn () => route('admin.artikel.create')],
+        'artikel store' => ['post', fn () => route('admin.artikel.store')],
+        'artikel edit' => ['get', fn () => route('admin.artikel.edit', Post::factory()->create())],
+        'artikel update' => ['put', fn () => route('admin.artikel.update', Post::factory()->create())],
+        'artikel destroy' => ['delete', fn () => route('admin.artikel.destroy', Post::factory()->create())],
+        'kategori index' => ['get', fn () => route('admin.kategori.index')],
+        'kategori store' => ['post', fn () => route('admin.kategori.store')],
+        'kategori update' => ['put', fn () => route('admin.kategori.update', Category::factory()->create())],
+        'kategori destroy' => ['delete', fn () => route('admin.kategori.destroy', Category::factory()->create())],
+        'tag index' => ['get', fn () => route('admin.tag.index')],
+        'tag store' => ['post', fn () => route('admin.tag.store')],
+        'tag update' => ['put', fn () => route('admin.tag.update', Tag::factory()->create())],
+        'tag destroy' => ['delete', fn () => route('admin.tag.destroy', Tag::factory()->create())],
     ];
 }
 
