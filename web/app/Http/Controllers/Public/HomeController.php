@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Profile;
 use App\Models\Project;
 use App\Models\Skill;
+use App\Services\StructuredData;
 use Illuminate\Contracts\View\View;
 
 final class HomeController extends Controller
@@ -14,7 +15,7 @@ final class HomeController extends Controller
 
     public const MAKS_PROYEK = 6;
 
-    public function __invoke(): View
+    public function __invoke(StructuredData $data): View
     {
         $profil = Profile::query()->with('photo')->first();
 
@@ -29,6 +30,7 @@ final class HomeController extends Controller
                 ->limit(self::MAKS_PROYEK)
                 ->get(),
             'ajakan' => route('kontak'),
+            'jsonLd' => $profil !== null ? [$data->person($profil)] : [],
         ]);
     }
 }

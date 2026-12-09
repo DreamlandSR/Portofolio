@@ -1,8 +1,10 @@
 @php
     /** @var \App\Models\Profile|null $profil */
     $deskripsi = filled($profil?->intro) ? $profil->intro : config('portofolio.deskripsi_default');
+    // Meta description berbeda dari Beranda (yang memakai perkenalan singkat).
+    $metaDeskripsi = 'Profil, pengalaman kerja, pendidikan, dan tech stack'.($profil ? ' '.$profil->name : '').'.';
 @endphp
-<x-layouts.public title="Tentang" :description="$deskripsi">
+<x-layouts.public title="Tentang" :description="$metaDeskripsi" :json-ld="$jsonLd">
     <div class="mx-auto max-w-3xl px-4 py-12 sm:py-16">
         <header>
             <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Tentang</h1>

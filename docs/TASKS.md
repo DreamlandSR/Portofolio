@@ -320,7 +320,7 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
   - [x] Query < 200 ms untuk 1 juta baris (diukur manual, dicatat di PR). Hasil: agregasi langsung 2,6–26 s → tabel ringkasan harian (`daily_stats`, `daily_visitors`, `daily_dimensions`) 10–27 ms; tulis event median 7 ms.
 
 ## T-17b: Dashboard statistik admin
-- Status: review
+- Status: done
 - Layanan: web
 - Branch: `feat/T-17b-dashboard`
 - User story: US-20
@@ -337,17 +337,17 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
 ## Polish & rilis
 
 ## T-18: SEO lengkap (Open Graph, JSON-LD, sitemap, robots)
-- Status: todo
+- Status: review
 - Layanan: web
 - Branch: `feat/T-18-seo`
 - User story: US-10
 - Kriteria penerimaan:
-  - [ ] `<x-seo>` dilengkapi Open Graph + Twitter Card; proyek/artikel memakai gambar sampul, lainnya gambar default.
-  - [ ] JSON-LD `Person` (Beranda/Tentang) dan `BlogPosting` (artikel), di-escape dengan benar.
-  - [ ] `/sitemap.xml`: halaman statis + proyek & artikel terbit dengan `lastmod`; tanpa draf.
-  - [ ] `/robots.txt`: izinkan publik, blokir `/admin`, sertakan URL sitemap dari `APP_URL`.
-  - [ ] Setiap halaman publik punya title & description unik.
-  - [ ] Test: sitemap valid XML & tanpa draf; robots berisi `Disallow: /admin`; meta OG ada di detail proyek/artikel.
+  - [x] `<x-seo>` dilengkapi Open Graph + Twitter Card; proyek/artikel memakai gambar sampul, lainnya gambar default.
+  - [x] JSON-LD `Person` (Beranda/Tentang) dan `BlogPosting` (artikel), di-escape dengan benar.
+  - [x] `/sitemap.xml`: halaman statis + proyek & artikel terbit dengan `lastmod`; tanpa draf.
+  - [x] `/robots.txt`: izinkan publik, blokir `/admin`, sertakan URL sitemap dari `APP_URL`.
+  - [x] Setiap halaman publik punya title & description unik.
+  - [x] Test: sitemap valid XML & tanpa draf; robots berisi `Disallow: /admin`; meta OG ada di detail proyek/artikel.
 
 ## T-19: Audit aksesibilitas & performa
 - Status: todo

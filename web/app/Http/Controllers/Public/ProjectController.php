@@ -49,7 +49,7 @@ final class ProjectController extends Controller
     {
         abort_unless($project->isPublished(), 404);
 
-        $project->load(['skills' => fn ($q) => $q->ordered(), 'screenshots']);
+        $project->load(['skills' => fn ($q) => $q->ordered(), 'screenshots', 'cover']);
 
         return view('public.projects.show', ['proyek' => $project]);
     }

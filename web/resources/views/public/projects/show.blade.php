@@ -7,7 +7,10 @@
     ])->filter(fn ($t) => filled($t['url']))
         ->map(fn ($t) => $t + ['eksternal' => parse_url((string) $t['url'], PHP_URL_HOST) !== $hostSitus]);
 @endphp
-<x-layouts.public :title="$proyek->title" :description="$proyek->summary">
+<x-layouts.public
+    :title="$proyek->title" :description="$proyek->summary"
+    :image="$proyek->cover?->url()" :image-alt="$proyek->cover?->alt" :image-width="$proyek->cover?->width" :image-height="$proyek->cover?->height"
+>
     <article class="mx-auto max-w-4xl px-4 py-12 sm:py-16">
         <nav aria-label="Remah roti" class="text-sm">
             <a href="{{ route('proyek.index') }}" class="font-medium text-accent underline underline-offset-4">← Semua proyek</a>
