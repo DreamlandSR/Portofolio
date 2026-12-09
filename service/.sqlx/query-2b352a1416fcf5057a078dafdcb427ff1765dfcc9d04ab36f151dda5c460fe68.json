@@ -1,0 +1,31 @@
+{
+  "db_name": "MySQL",
+  "query": "SELECT salt FROM daily_salts WHERE day = ?",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "salt",
+        "type_info": {
+          "type": "String",
+          "flags": "NOT_NULL | BINARY | NO_DEFAULT_VALUE",
+          "collation": 63,
+          "max_size": 32
+        },
+        "origin": {
+          "Table": {
+            "table": "portofolio_service.daily_salts",
+            "name": "salt"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "2b352a1416fcf5057a078dafdcb427ff1765dfcc9d04ab36f151dda5c460fe68"
+}

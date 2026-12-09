@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Portofolio Service API
-  version: 0.4.0
+  version: 0.5.0
   description: |
     Kontrak API antara web (Laravel) dan service (Rust).
     Service hanya dapat diakses dari web (bind 127.0.0.1). Semua endpoint selain
@@ -39,6 +39,9 @@ paths:
         untuk menghitung `visitor_hash` (HMAC-SHA256 dengan salt harian) dan deteksi
         perangkat/bot; IP tidak disimpan maupun di-log. Event dari bot dikenali lalu diabaikan
         dengan `recorded: false`.
+        Referrer hanya disimpan host-nya; referrer dari domain situs sendiri (env SITE_HOSTS) dibuang.
+        `occurred_at` (opsional) harus dalam rentang retensi dan tidak lebih dari 5 menit ke depan.
+        Field yang tidak dikenal ditolak (422).
       operationId: recordEvent
       requestBody:
         required: true

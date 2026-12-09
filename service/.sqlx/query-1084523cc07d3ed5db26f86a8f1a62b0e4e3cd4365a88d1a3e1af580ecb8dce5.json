@@ -1,0 +1,12 @@
+{
+  "db_name": "MySQL",
+  "query": "INSERT INTO events (kind, path, referrer_host, device, browser, visitor_hash, occurred_at)\n         VALUES (?, ?, ?, ?, ?, ?, ?)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 7
+    },
+    "nullable": []
+  },
+  "hash": "1084523cc07d3ed5db26f86a8f1a62b0e4e3cd4365a88d1a3e1af580ecb8dce5"
+}

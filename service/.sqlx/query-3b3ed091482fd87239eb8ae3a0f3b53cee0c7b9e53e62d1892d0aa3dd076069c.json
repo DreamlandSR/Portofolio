@@ -1,0 +1,12 @@
+{
+  "db_name": "MySQL",
+  "query": "DELETE FROM events WHERE occurred_on < ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "3b3ed091482fd87239eb8ae3a0f3b53cee0c7b9e53e62d1892d0aa3dd076069c"
+}

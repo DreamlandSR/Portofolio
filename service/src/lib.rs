@@ -4,6 +4,8 @@ pub mod auth;
 pub mod config;
 pub mod domain;
 pub mod error;
+pub mod jobs;
+pub mod repo;
 pub mod routes;
 pub mod state;
 
@@ -32,6 +34,7 @@ pub const BATAS_WAKTU_REQUEST: Duration = Duration::from_secs(30);
 /// Membangun router aplikasi. Dipisah dari `main` agar bisa diuji di `tests/`.
 pub fn app(state: AppState) -> Router {
     let v1 = Router::new()
+        .route("/events", post(routes::events::record))
         .route(
             "/images/optimize",
             post(routes::images::optimize).layer(DefaultBodyLimit::max(

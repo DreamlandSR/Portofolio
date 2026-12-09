@@ -53,7 +53,7 @@ Prinsip:
 | K-04 | **Markdown**: `league/commonmark` dengan `html_input=strip`, `allow_unsafe_links=false`; highlight sintaks server-side (`tempest/highlight`). HTML hasil render disimpan di kolom `*_html` saat konten disimpan | Render setiap request (boros); highlight.js di klien (menambah JS) |
 | K-05 | **Grafik dashboard**: komponen Blade yang menghasilkan SVG + tabel data (aksesibel, tanpa library JS) | Chart.js (tambahan ±200 KB JS) |
 | K-06 | **Pencatatan kunjungan**: server-side. Middleware `RecordPageView` di grup route publik mengirim event lewat `defer()` (setelah respons terkirim; di PHP-FPM koneksi klien ditutup lebih dulu), timeout 2 detik, error ditelan dan dicatat ke log tanpa IP/UA. Kunjungan admin yang login tidak dicatat | Beacon JS (tidak jalan tanpa JS, perlu endpoint publik baru) |
-| K-07 | **Hash pengunjung**: dihitung di service: `HMAC-SHA256(salt_harian, ip ‖ user_agent)`. Salt acak dibuat per hari (UTC) dan **salt kemarin dihapus** sehingga hash tidak bisa dibalik atau dikaitkan antarhari. IP tidak pernah disimpan atau di-log | Hash di web (salt tersebar di dua tempat) |
+| K-07 | **Hash pengunjung**: dihitung di service: `HMAC-SHA256(salt_harian, ip ‖ 0x1F ‖ user_agent)` (pemisah mencegah tabrakan). Salt acak dibuat per hari (UTC) dan **salt kemarin dihapus** sehingga hash tidak bisa dibalik atau dikaitkan antarhari. IP tidak pernah disimpan atau di-log | Hash di web (salt tersebar di dua tempat) |
 | K-08 | **Pengunjung unik per minggu/bulan** = jumlah pengunjung unik harian (konsekuensi salt harian). Dijelaskan di dashboard | Cookie/ID persisten (melanggar keputusan privasi PRD) |
 | K-09 | **Optimasi gambar**: sinkron. Web mengirim multipart ke `POST /v1/images/optimize`; service mengembalikan JSON berisi dua WebP (base64). Web menyimpan file dengan nama UUID | Service menulis ke disk bersama (melanggar batas layanan); antrean (ditunda di PRD) |
 | K-10 | **Encoding WebP lossy** (kualitas 82) memakai crate `webp` (libwebp); decode/resize memakai crate `image`. Orientasi EXIF diterapkan lalu semua metadata dibuang (re-encode). Resize CatmullRom; alpha PNG dipertahankan; JPEG tanpa marker EOI ditolak (decoder toleran terhadap file terpotong) | WebP lossless bawaan `image` (file jauh lebih besar untuk foto) |
@@ -125,7 +125,7 @@ service/
 │  │  ├─ referrer.rs              # ambil host, buang referrer internal
 │  │  └─ image.rs                 # decode, orientasi, resize, encode WebP
 │  ├─ repo/{events,salts,stats}.rs
-│  └─ jobs/retention.rs           # tugas harian: hapus event > 400 hari & salt lama
+│  └─ jobs/retention.rs           # tiap jam: hapus event > EVENTS_RETENTION_DAYS & salt selain hari ini
 └─ tests/{health,auth,events,stats,images}.rs + tests/fixtures/
 ```
 Catatan: `app()` akan berubah signature menjadi `app(state)`; test `health.rs` ikut disesuaikan.
@@ -274,7 +274,8 @@ Batas service: body maksimum 7 MB khusus endpoint gambar (64 KB untuk lainnya); 
 | `IMAGE_MAX_PIXELS` | `40000000` |
 | `IMAGE_CONCURRENCY` | `2` |
 | `IMAGE_WEBP_QUALITY` | `82` |
-| `EVENTS_RETENTION_DAYS` | `400` |
+| `EVENTS_RETENTION_DAYS` | `400` (1–3650) |
+| `SITE_HOSTS` | host situs sendiri, dipisah koma (mis. `contoh.id,www.contoh.id`); referrer dari host ini (dan subdomainnya) dibuang. Kosong = tidak ada yang dibuang |
 | `SQLX_OFFLINE` | `true` di CI (memakai `.sqlx/`) |
 
 ## 10. Dependensi baru (diverifikasi saat tugas terkait: ada di registri, aktif, lolos `composer audit`/`cargo deny`)
@@ -295,7 +296,7 @@ Target cakupan: semua kriteria penerimaan PRD punya minimal satu test otomatis, 
 
 ### CI (GitHub Actions, sudah ada; penyesuaian di tugas chore)
 - `web.yml`: PHP **8.4** (sebelumnya 8.3); langkah lain tetap.
-- `service.yml`: tambah service container MySQL 8 + `DATABASE_URL` untuk `#[sqlx::test]`; set `SQLX_OFFLINE=true` untuk kompilasi; tambah langkah `cargo sqlx prepare --check` (mulai T-16a, saat makro `query!` pertama dipakai).
+- `service.yml`: tambah service container MySQL 8 + `DATABASE_URL` untuk `#[sqlx::test]`; set `SQLX_OFFLINE=true` untuk kompilasi; langkah `sqlx migrate run` + `cargo sqlx prepare --check` (sejak T-16a; `sqlx-cli` 0.9.1 di-cache).
 - `secrets.yml`: tetap (pemindai secret).
 
 ### Lingkungan

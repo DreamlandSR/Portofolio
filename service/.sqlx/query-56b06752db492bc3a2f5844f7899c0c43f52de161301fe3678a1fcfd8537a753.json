@@ -1,0 +1,12 @@
+{
+  "db_name": "MySQL",
+  "query": "DELETE FROM daily_salts WHERE day <> ?",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": []
+  },
+  "hash": "56b06752db492bc3a2f5844f7899c0c43f52de161301fe3678a1fcfd8537a753"
+}
