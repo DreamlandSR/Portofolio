@@ -5,6 +5,7 @@ use App\Services\Exceptions\ServiceUnavailable;
 use App\Services\ServiceClient;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 
 const TOKEN_UJI = 'token-uji-rahasia-0123456789abcdef0123';
@@ -190,5 +191,61 @@ describe('kerahasiaan token', function () {
         expect(klien()->health())->toBeFalse();
 
         Http::assertNothingSent();
+    });
+});
+
+describe('optimizeImage()', function () {
+    it('mengirim multipart file + lebar dengan token dan timeout gambar, lalu mengurai hasil', function () {
+        $opsi = [];
+        Http::fake(function (Request $request, array $options) use (&$opsi) {
+            $opsi = $options;
+
+            return Http::response(responsOptimasi(800, 600, 240, 180));
+        });
+
+        $hasil = klien()->optimizeImage(UploadedFile::fake()->image('a.png', 10, 10), 800, 240);
+
+        expect($hasil->full->width)->toBe(800)
+            ->and($hasil->full->height)->toBe(600)
+            ->and($hasil->full->bytes)->toBe(webpPalsu('full'))
+            ->and($hasil->thumb->width)->toBe(240)
+            ->and($hasil->thumb->bytes)->toBe(webpPalsu('thumb'))
+            ->and($opsi['timeout'])->toBe(ServiceClient::TIMEOUT_GAMBAR);
+
+        Http::assertSent(function (Request $request) {
+            $bagian = collect($request->data())->keyBy('name');
+
+            return $request->url() === 'http://127.0.0.1:8090/v1/images/optimize'
+                && $request->method() === 'POST'
+                && $request->isMultipart()
+                && $request->hasHeader('Authorization', 'Bearer '.TOKEN_UJI)
+                && $bagian->has('file')
+                && $bagian['max_width']['contents'] === '800'
+                && $bagian['thumb_width']['contents'] === '240';
+        });
+    });
+
+    it('menolak respons yang tidak sesuai kontrak', function (array $respons) {
+        Http::fake(['*' => Http::response($respons)]);
+
+        expect(tangkap(fn () => klien()->optimizeImage(UploadedFile::fake()->image('a.png'), 1600, 480)))
+            ->toBeInstanceOf(ServiceUnavailable::class);
+    })->with([
+        'kosong' => [[]],
+        'tanpa thumb' => [['full' => responsOptimasi()['full']]],
+        'format lain' => [array_replace_recursive(responsOptimasi(), ['full' => ['format' => 'png']])],
+        'lebar bukan angka' => [array_replace_recursive(responsOptimasi(), ['thumb' => ['width' => '480']])],
+        'base64 rusak' => [responsOptimasi(data: '%%%bukan-base64%%%')],
+        'bukan WebP' => [responsOptimasi(data: base64_encode('GIF89a......'))],
+        'ukuran tidak cocok' => [array_replace_recursive(responsOptimasi(), ['full' => ['size_bytes' => 1]])],
+    ]);
+
+    it('meneruskan penolakan 415 sebagai ServiceRejected', function () {
+        Http::fake(['*' => Http::response(['error' => ['code' => 'unsupported_media_type', 'message' => 'x']], 415)]);
+
+        $e = tangkap(fn () => klien()->optimizeImage(UploadedFile::fake()->image('a.png'), 1600, 480));
+
+        expect($e)->toBeInstanceOf(ServiceRejected::class)
+            ->and($e->errorCode)->toBe('unsupported_media_type');
     });
 });

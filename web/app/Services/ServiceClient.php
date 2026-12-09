@@ -2,11 +2,14 @@
 
 namespace App\Services;
 
+use App\Services\Data\OptimizedImage;
+use App\Services\Data\OptimizedImageVariant;
 use App\Services\Exceptions\ServiceRejected;
 use App\Services\Exceptions\ServiceUnavailable;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use SensitiveParameter;
 
@@ -85,6 +88,56 @@ final class ServiceClient
     public function getJson(string $path, array $query, int $timeout): array
     {
         return $this->json($this->kirim(fn (PendingRequest $http) => $http->get($path, $query), $timeout));
+    }
+
+    /**
+     * `POST /v1/images/optimize`: mengirim gambar, menerima WebP full + thumb.
+     *
+     * @throws ServiceUnavailable
+     * @throws ServiceRejected
+     */
+    public function optimizeImage(UploadedFile $file, int $maxWidth, int $thumbWidth): OptimizedImage
+    {
+        $isi = $file->getContent();
+
+        $data = $this->json($this->kirim(
+            fn (PendingRequest $http) => $http
+                ->attach('file', $isi, 'gambar')
+                ->post('/v1/images/optimize', [
+                    'max_width' => (string) $maxWidth,
+                    'thumb_width' => (string) $thumbWidth,
+                ]),
+            self::TIMEOUT_GAMBAR,
+        ));
+
+        return new OptimizedImage($this->varian($data['full'] ?? null), $this->varian($data['thumb'] ?? null));
+    }
+
+    /**
+     * Memvalidasi satu varian sesuai skema `OptimizedImage` dan men-decode datanya.
+     *
+     * @throws ServiceUnavailable
+     */
+    private function varian(mixed $data): OptimizedImageVariant
+    {
+        $bytes = is_array($data) && is_string($data['data_base64'] ?? null)
+            ? base64_decode($data['data_base64'], true)
+            : false;
+
+        $valid = is_array($data)
+            && ($data['format'] ?? null) === 'webp'
+            && is_int($data['width'] ?? null) && $data['width'] > 0
+            && is_int($data['height'] ?? null) && $data['height'] > 0
+            && $bytes !== false
+            && ($data['size_bytes'] ?? null) === strlen($bytes)
+            && str_starts_with($bytes, 'RIFF')
+            && substr($bytes, 8, 4) === 'WEBP';
+
+        if (! $valid) {
+            throw new ServiceUnavailable('Respons optimasi gambar tidak sesuai kontrak.');
+        }
+
+        return new OptimizedImageVariant($data['width'], $data['height'], $bytes);
     }
 
     /**

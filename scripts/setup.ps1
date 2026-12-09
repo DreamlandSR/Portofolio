@@ -217,6 +217,12 @@ try {
     & php artisan migrate --no-interaction
     if ($LASTEXITCODE -eq 0) { Ok "Migrasi berhasil" } else { Warn "Migrasi gagal - cek MySQL Laragon sudah berjalan." }
 
+    # Gambar hasil optimasi (disk public) dilayani lewat public/storage.
+    if (-not (Test-Path "public\storage")) {
+        & php artisan storage:link | Out-Null
+        if ($LASTEXITCODE -eq 0) { Ok "public/storage ditautkan" } else { Warn "storage:link gagal - jalankan manual: php artisan storage:link" }
+    }
+
     Invoke-Checked npm @("install")
 
     Step "Pemeriksaan web/"
