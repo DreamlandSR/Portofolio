@@ -28,11 +28,15 @@ enum MediaCollection: string
         return $this === self::Screenshots;
     }
 
+    /**
+     * Lebar varian kecil. Dipilih agar ponsel (≈412 px CSS × DPR 2) tidak perlu mengunduh
+     * gambar penuh: sampul/screenshot tampil selebar layar, foto profil ±10rem.
+     */
     public function thumbWidth(): int
     {
         return match ($this) {
-            self::Photo => 240,
-            self::Screenshots, self::Cover => 480,
+            self::Photo => 480,
+            self::Screenshots, self::Cover => 800,
         };
     }
 }

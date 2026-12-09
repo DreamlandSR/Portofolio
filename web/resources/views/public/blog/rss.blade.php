@@ -1,6 +1,6 @@
 <x-layouts.public title="Berlangganan via RSS" description="Cara mengikuti artikel baru lewat aplikasi pembaca feed RSS." rss>
     <div class="mx-auto max-w-3xl px-4 py-12 sm:py-16">
-        <a href="{{ route('blog.index') }}" class="text-sm font-medium text-accent underline underline-offset-4">← Semua artikel</a>
+        <a href="{{ route('blog.index') }}" class="inline-flex min-h-6 items-center text-sm font-medium text-accent underline underline-offset-4">← Semua artikel</a>
         <h1 class="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Berlangganan via RSS</h1>
 
         <div class="konten mt-8">

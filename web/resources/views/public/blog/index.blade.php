@@ -2,7 +2,7 @@
     <div class="mx-auto max-w-3xl px-4 py-12 sm:py-16">
         <header>
             @if ($judul !== 'Blog')
-                <a href="{{ route('blog.index') }}" class="text-sm font-medium text-accent underline underline-offset-4">← Semua artikel</a>
+                <a href="{{ route('blog.index') }}" class="inline-flex min-h-6 items-center text-sm font-medium text-accent underline underline-offset-4">← Semua artikel</a>
             @endif
             <h1 class="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{{ $judul }}</h1>
             <p class="mt-2 text-muted">{{ $deskripsi }}</p>

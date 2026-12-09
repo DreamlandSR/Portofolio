@@ -337,7 +337,7 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
 ## Polish & rilis
 
 ## T-18: SEO lengkap (Open Graph, JSON-LD, sitemap, robots)
-- Status: review
+- Status: done
 - Layanan: web
 - Branch: `feat/T-18-seo`
 - User story: US-10
@@ -350,17 +350,17 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
   - [x] Test: sitemap valid XML & tanpa draf; robots berisi `Disallow: /admin`; meta OG ada di detail proyek/artikel.
 
 ## T-19: Audit aksesibilitas & performa
-- Status: todo
+- Status: review
 - Layanan: web
 - Branch: `fix/T-19-a11y-performa`
 - User story: KPI Lighthouse, kebutuhan non-fungsional PRD §6
 - Kriteria penerimaan:
-  - [ ] Lighthouse mobile ≥ 90 (4 kategori) di Beranda, `/proyek`, detail proyek, detail artikel (data dummy realistis); hasil dilampirkan di PR.
-  - [ ] axe DevTools tanpa pelanggaran serius/kritis di semua halaman publik dan form admin utama.
-  - [ ] Uji keyboard penuh + fokus terlihat; `prefers-reduced-motion` dihormati; kontras AA di dua tema.
-  - [ ] Tampilan 360 px, 768 px, 1280 px diperiksa di semua halaman publik.
-  - [ ] Cache header aset Vite & gambar (immutable, 1 tahun) dicatat untuk konfigurasi Nginx (T-20).
-  - [ ] Temuan diperbaiki; yang ditunda dicatat sebagai tugas baru.
+  - [x] Lighthouse mobile ≥ 90 (4 kategori) di Beranda, `/proyek`, detail proyek, detail artikel (data dummy realistis); hasil dilampirkan di PR.
+  - [x] axe DevTools tanpa pelanggaran serius/kritis di semua halaman publik dan form admin utama.
+  - [x] Uji keyboard penuh + fokus terlihat; `prefers-reduced-motion` dihormati; kontras AA di dua tema.
+  - [x] Tampilan 360 px, 768 px, 1280 px diperiksa di semua halaman publik.
+  - [x] Cache header aset Vite & gambar (immutable, 1 tahun) dicatat untuk konfigurasi Nginx (T-20).
+  - [x] Temuan diperbaiki; yang ditunda dicatat sebagai tugas baru.
 - Catatan teknis: jalankan skill `review-standar-website` di akhir tugas ini.
 
 ## T-20: Infrastruktur staging/produksi & deploy

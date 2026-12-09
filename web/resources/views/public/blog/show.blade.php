@@ -6,7 +6,7 @@
 >
     <article class="mx-auto max-w-3xl px-4 py-12 sm:py-16">
         <nav aria-label="Remah roti" class="text-sm">
-            <a href="{{ route('blog.index') }}" class="font-medium text-accent underline underline-offset-4">← Semua artikel</a>
+            <a href="{{ route('blog.index') }}" class="inline-flex min-h-6 items-center font-medium text-accent underline underline-offset-4">← Semua artikel</a>
         </nav>
 
         <header class="mt-6">
