@@ -2,19 +2,29 @@
 
 pub mod auth;
 pub mod config;
+pub mod domain;
 pub mod error;
 pub mod routes;
 pub mod state;
 
 use std::time::Duration;
 
-use axum::{Router, extract::DefaultBodyLimit, http::StatusCode, middleware, routing::get};
+use axum::{
+    Router,
+    extract::DefaultBodyLimit,
+    http::StatusCode,
+    middleware,
+    routing::{get, post},
+};
 use tower_http::{timeout::TimeoutLayer, trace::TraceLayer};
 
 pub use state::AppState;
 
-/// Batas body default; endpoint gambar menaikkan batasnya sendiri (T-08a).
+/// Batas body default untuk semua endpoint selain gambar.
 pub const BATAS_BODY_DEFAULT: usize = 64 * 1024;
+
+/// Ruang tambahan di atas `IMAGE_MAX_BYTES` untuk header multipart dan field lain.
+pub const RUANG_MULTIPART: usize = 1024 * 1024;
 
 /// Batas waktu per request (docs/api/openapi.yaml: 408 bila terlampaui).
 pub const BATAS_WAKTU_REQUEST: Duration = Duration::from_secs(30);
@@ -22,6 +32,12 @@ pub const BATAS_WAKTU_REQUEST: Duration = Duration::from_secs(30);
 /// Membangun router aplikasi. Dipisah dari `main` agar bisa diuji di `tests/`.
 pub fn app(state: AppState) -> Router {
     let v1 = Router::new()
+        .route(
+            "/images/optimize",
+            post(routes::images::optimize).layer(DefaultBodyLimit::max(
+                state.image.max_bytes.saturating_add(RUANG_MULTIPART),
+            )),
+        )
         .fallback(routes::tidak_ditemukan)
         .layer(middleware::from_fn_with_state(
             state.clone(),

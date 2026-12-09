@@ -35,7 +35,7 @@ async fn main() -> anyhow::Result<()> {
 
     axum::serve(
         listener,
-        service::app(AppState::new(pool, config.service_token)),
+        service::app(AppState::new(pool, config.service_token, config.image)),
     )
     .with_graceful_shutdown(async {
         tokio::signal::ctrl_c().await.ok();

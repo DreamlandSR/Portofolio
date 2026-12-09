@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Portofolio Service API
-  version: 0.3.0
+  version: 0.4.0
   description: |
     Kontrak API antara web (Laravel) dan service (Rust).
     Service hanya dapat diakses dari web (bind 127.0.0.1). Semua endpoint selain
@@ -185,7 +185,7 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
         '413':
-          description: File melebihi batas ukuran
+          description: File melebihi batas ukuran (IMAGE_MAX_BYTES) atau resolusi (IMAGE_MAX_PIXELS, diperiksa dari header tanpa decode penuh)
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -203,6 +203,7 @@ paths:
           headers:
             Retry-After:
               schema: { type: integer }
+              description: Detik sebelum mencoba lagi
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }

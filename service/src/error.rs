@@ -5,10 +5,15 @@ use std::collections::BTreeMap;
 
 use axum::{
     Json,
-    http::StatusCode,
+    http::{HeaderValue, StatusCode, header::RETRY_AFTER},
     response::{IntoResponse, Response},
 };
 use serde_json::json;
+
+use crate::domain::image::ImageError;
+
+/// Saran jeda (detik) untuk header `Retry-After` pada `503 busy`.
+pub const RETRY_AFTER_DETIK: u32 = 2;
 
 #[derive(Debug, thiserror::Error)]
 pub enum AppError {
@@ -48,7 +53,7 @@ impl AppError {
             Self::UnsupportedMediaType => (
                 StatusCode::UNSUPPORTED_MEDIA_TYPE,
                 "unsupported_media_type",
-                "Format tidak didukung.",
+                "Format gambar tidak didukung atau file rusak.",
             ),
             Self::Busy => (
                 StatusCode::SERVICE_UNAVAILABLE,
@@ -78,6 +83,26 @@ impl IntoResponse for AppError {
             error["fields"] = json!(fields);
         }
 
-        (status, Json(json!({ "error": error }))).into_response()
+        let mut respons = (status, Json(json!({ "error": error }))).into_response();
+        if matches!(self, Self::Busy) {
+            respons
+                .headers_mut()
+                .insert(RETRY_AFTER, HeaderValue::from(RETRY_AFTER_DETIK));
+        }
+
+        respons
+    }
+}
+
+impl From<ImageError> for AppError {
+    fn from(e: ImageError) -> Self {
+        match e {
+            ImageError::FormatTidakDidukung | ImageError::Rusak(_) => {
+                tracing::debug!(error = %e, "gambar ditolak");
+                Self::UnsupportedMediaType
+            }
+            ImageError::ResolusiTerlaluBesar(_) => Self::PayloadTooLarge,
+            ImageError::Encode(pesan) => Self::Internal(pesan),
+        }
     }
 }

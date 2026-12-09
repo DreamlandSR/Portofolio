@@ -150,7 +150,7 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
   - [x] Form Request + Policy; test CRUD, validasi tanggal, otorisasi.
 
 ## T-07: Kelola CV + unduh CV
-- Status: review
+- Status: done
 - Layanan: web
 - Branch: `feat/T-07-cv`
 - User story: US-17, sebagian US-02
@@ -163,17 +163,17 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
 - Catatan teknis: pencatatan event unduhan ditambahkan di T-16b.
 
 ## T-08a: Endpoint optimasi gambar
-- Status: todo
+- Status: review
 - Layanan: service
 - Branch: `feat/T-08a-optimasi-gambar`
 - User story: US-22
 - Kriteria penerimaan:
-  - [ ] `POST /v1/images/optimize` sesuai `openapi.yaml` (multipart `file`, `max_width`, `thumb_width`).
-  - [ ] Format dideteksi dari isi file (JPEG/PNG/WebP); lainnya/rusak → 415; > `IMAGE_MAX_BYTES` → 413; > `IMAGE_MAX_PIXELS` → 415/413 tanpa men-decode penuh.
-  - [ ] Orientasi EXIF diterapkan; output WebP lossy (`IMAGE_WEBP_QUALITY`) tanpa metadata; rasio dipertahankan; tidak upscale.
-  - [ ] Semaphore `IMAGE_CONCURRENCY`; antrean penuh → 503 + `Retry-After`; proses di `spawn_blocking`.
-  - [ ] Test dengan fixture (JPG berorientasi EXIF + GPS, PNG transparan, WebP, file teks, file rusak, gambar kecil < 480 px): ukuran keluaran benar, EXIF/GPS hilang, error code sesuai.
-- Catatan teknis: crate `image`, `webp`, `base64`; periksa lisensi libwebp di `deny.toml`. Uji build di Windows (MSVC) dan Linux.
+  - [x] `POST /v1/images/optimize` sesuai `openapi.yaml` (multipart `file`, `max_width`, `thumb_width`).
+  - [x] Format dideteksi dari isi file (JPEG/PNG/WebP); lainnya/rusak → 415; > `IMAGE_MAX_BYTES` → 413; > `IMAGE_MAX_PIXELS` → 415/413 tanpa men-decode penuh.
+  - [x] Orientasi EXIF diterapkan; output WebP lossy (`IMAGE_WEBP_QUALITY`) tanpa metadata; rasio dipertahankan; tidak upscale.
+  - [x] Semaphore `IMAGE_CONCURRENCY`; antrean penuh → 503 + `Retry-After`; proses di `spawn_blocking`.
+  - [x] Test dengan fixture (JPG berorientasi EXIF + GPS, PNG transparan, WebP, file teks, file rusak, gambar kecil < 480 px): ukuran keluaran benar, EXIF/GPS hilang, error code sesuai.
+- Catatan teknis: crate `image` 0.25.10 (jpeg/png/webp saja), `webp` 0.3.1 tanpa fitur default (encoder `encode_simple`, bukan `encode` yang `unwrap`), `base64` 0.23.1, `validator` 0.21.0; lisensi semua dependensi lolos daftar `deny.toml` (diperiksa via `cargo metadata`; advisory dicek di CI). Build Windows (MSVC) teruji; Linux lewat CI. Fixture test dibuat di kode (tanpa file biner). JPEG terpotong ditolak lewat cek marker EOI karena decoder JPEG toleran.
 
 ## T-08b: `MediaService` + foto profil
 - Status: todo
