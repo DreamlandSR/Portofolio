@@ -59,7 +59,7 @@ tetapi panel admin tetap harus bisa dipakai di ponsel.
 
 **Service Rust (internal)**
 - Mencatat kunjungan halaman dan event unduhan CV; menyediakan data agregat untuk dashboard.
-- Mengoptimasi gambar yang diunggah menjadi WebP (lebar 1600 px) + thumbnail (480 px).
+- Mengoptimasi gambar yang diunggah menjadi WebP (lebar 1600 px) + thumbnail (800 px; foto profil 480 px) agar ponsel tidak mengunduh gambar penuh.
 
 ### Tidak termasuk (ditunda)
 - Bahasa Inggris / multi-bahasa (direncanakan setelah MVP).
@@ -151,7 +151,7 @@ tetapi panel admin tetap harus bisa dipakai di ponsel.
 - **US-13**: Sebagai admin, saya ingin mengelola proyek beserta screenshot-nya.
   - [ ] CRUD proyek: judul, slug (otomatis, bisa diubah, unik), ringkasan, deskripsi (Markdown), peran saya, jenis proyek, teknologi (multi-pilih dari daftar keahlian/tech stack), link demo & repo (URL valid, opsional), status draf/terbit, unggulan (ya/tidak), urutan.
   - [ ] Upload screenshot: JPG/PNG/WebP, maks. 5 MB per file, maks. 8 per proyek, teks `alt` wajib; urutan bisa diatur dan satu dipilih sebagai sampul.
-  - [ ] Setiap gambar diproses service menjadi WebP 1600 px + thumbnail 480 px (proses sinkron, admin menunggu ±1–3 detik dengan indikator proses).
+  - [ ] Setiap gambar diproses service menjadi WebP 1600 px + thumbnail 800 px (foto profil: 800 px + 480 px) (proses sinkron, admin menunggu ±1–3 detik dengan indikator proses).
   - [ ] Bila service tidak tersedia/gagal, admin mendapat pesan error yang jelas dan data proyek lain tidak hilang.
   - [ ] File disimpan dengan nama acak (bukan nama asli); menghapus proyek/gambar ikut menghapus file-nya.
 

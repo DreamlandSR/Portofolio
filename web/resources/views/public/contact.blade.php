@@ -58,7 +58,7 @@
                         @foreach ($tautan as $t)
                             <li>
                                 <span class="text-sm text-muted">{{ $t['label'] }}:</span>
-                                <a href="{{ $t['url'] }}"@if ($t['eksternal']) target="_blank" rel="noopener noreferrer"@endif class="break-all font-medium text-accent underline underline-offset-4">{{ $t['teks'] }}@if ($t['eksternal'])<span class="sr-only"> (membuka tab baru)</span>@endif</a>
+                                <a href="{{ $t['url'] }}"@if ($t['eksternal']) target="_blank" rel="noopener noreferrer"@endif class="inline-flex min-h-6 items-center break-all font-medium text-accent underline underline-offset-4">{{ $t['teks'] }}@if ($t['eksternal'])<span class="sr-only"> (membuka tab baru)</span>@endif</a>
                             </li>
                         @endforeach
                     </ul>

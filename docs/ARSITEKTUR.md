@@ -228,7 +228,7 @@ Format error seragam: `{"error": {"code": "...", "message": "..."}}` tanpa detai
 | GET | `/health` | – | `200 ok` | Monitoring |
 | POST | `/v1/events` | JSON `{kind, path, referrer?, user_agent, ip, occurred_at?}` | `202 {"recorded": bool}` (false bila bot/diabaikan) | `RecordPageView`, `CvController` |
 | GET | `/v1/stats` | Query `from`, `to` (tanggal, maks. 400 hari), `interval` (day/week/month), `limit` (1–50, default 10) | `200` ringkasan, deret waktu, halaman teratas, referrer, device, browser, negara | `StatsService` |
-| POST | `/v1/images/optimize` | multipart `file` (JPG/PNG/WebP ≤ 6 MB, ≤ 40 MP), `max_width?` (default 1600), `thumb_width?` (default 480) | `200 {full, thumb}`: tiap varian {width, height, size_bytes, data_base64} | `MediaService` |
+| POST | `/v1/images/optimize` | multipart `file` (JPG/PNG/WebP ≤ 6 MB, ≤ 40 MP), `max_width?` (default 1600), `thumb_width?` (default 480; web mengirim 800 untuk sampul/screenshot dan 480 untuk foto — lihat `MediaCollection::thumbWidth()`) | `200 {full, thumb}`: tiap varian {width, height, size_bytes, data_base64} | `MediaService` |
 
 Batas service: body maksimum 7 MB khusus endpoint gambar (64 KB untuk lainnya); maksimal 2 proses gambar paralel
 (semaphore, kerja berat di `spawn_blocking`); timeout request 30 detik; `503 busy` bila antrean penuh.
@@ -308,6 +308,15 @@ Target cakupan: semua kriteria penerimaan PRD punya minimal satu test otomatis, 
 | local | Windows + Laragon; `composer run dev` + `cargo run` | DB `portofolio_web` & `portofolio_service`, `MAIL_MAILER=log`, data dummy dari seeder |
 | staging | VM yang sama, vhost `staging.<domain>`, DB `*_staging`, service port `127.0.0.1:8091` | Data dummy; dilindungi HTTP Basic Auth di Nginx + `noindex` |
 | production | VM Oracle Cloud Always Free (Ubuntu 24.04, ARM64) | Nginx + PHP-FPM 8.4 + MySQL 8 + systemd unit: `portofolio-service`, `portofolio-queue`; cron `schedule:run`. Batas upload: Nginx `client_max_body_size 8m`, PHP `upload_max_filesize=8M`, `post_max_size=8M` (CV ≤ 5 MB, gambar ≤ 6 MB) |
+
+### Cache & kompresi Nginx (hasil audit T-19, diterapkan di T-20)
+- **Kompresi**: `gzip on` (atau brotli bila tersedia) untuk `text/html text/css application/javascript application/json application/xml application/rss+xml image/svg+xml text/plain`, `gzip_vary on`, `gzip_min_length 1024`. Tanpa kompresi CSS 74 KB menunda FCP ±1 detik di Lighthouse mobile.
+- **Aset Vite** `/build/assets/` (nama ber-hash): `Cache-Control: public, max-age=31536000, immutable`, `access_log off`.
+- **Media** `/storage/media/` (nama UUID, tidak pernah ditimpa — gambar baru = file baru): `Cache-Control: public, max-age=31536000, immutable`.
+- **Jangan** cache lama untuk `/storage/cv/`, `/build/manifest.json`, `/favicon.ico`, `/og-default.png` (nama tetap): cukup `max-age=86400`.
+- HTML tidak di-cache oleh Nginx (berisi nonce CSP & token CSRF).
+- `/robots.txt` & `/sitemap.xml` dilayani Laravel (route), jangan buat `location = /robots.txt` statis.
+- Hasil audit lokal (Nginx disimulasikan dengan proxy gzip + header di atas): Lighthouse mobile Performance 97–99, Accessibility/Best Practices/SEO 100 di Beranda, `/proyek`, detail proyek, detail artikel.
 
 ### Deploy
 - Workflow `deploy.yml` dipicu manual (`workflow_dispatch`) dengan GitHub Environment `production` yang **membutuhkan persetujuan** (sesuai Fase 6). Staging boleh otomatis dari `main`.

@@ -54,7 +54,7 @@ it('memakai lebar sesuai koleksi saat memanggil service', function () {
         $bagian = collect($request->data())->keyBy('name');
 
         return $bagian['max_width']['contents'] === '800'
-            && $bagian['thumb_width']['contents'] === '240';
+            && $bagian['thumb_width']['contents'] === '480';
     });
 });
 
