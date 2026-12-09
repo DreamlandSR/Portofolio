@@ -238,16 +238,16 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
   - [x] Form Request + Policy; test CRUD, penghapusan kategori terpakai ditolak, pratinjau tersanitasi, otorisasi.
 
 ## T-13: Blog publik + RSS
-- Status: todo
+- Status: review
 - Layanan: web
 - Branch: `feat/T-13-blog-publik`
 - User story: US-05, US-06, US-07
 - Kriteria penerimaan:
-  - [ ] `/blog` (paginasi 10, terbaru dulu), `/blog/kategori/{slug}`, `/blog/tag/{slug}`, `/blog/{slug}`.
-  - [ ] Detail: judul, tanggal, waktu baca, kategori, tag; blok kode bisa digulir horizontal di 360 px.
-  - [ ] Draf tidak muncul di mana pun; slug tidak ada → 404.
-  - [ ] `/feed`: RSS 2.0 valid, 20 artikel terbit terbaru; `<link rel="alternate">` di halaman blog.
-  - [ ] Test: draf tersembunyi, filter kategori/tag, struktur XML RSS valid (parse dengan `simplexml`), escape judul di XML.
+  - [x] `/blog` (paginasi 10, terbaru dulu), `/blog/kategori/{slug}`, `/blog/tag/{slug}`, `/blog/{slug}`.
+  - [x] Detail: judul, tanggal, waktu baca, kategori, tag; blok kode bisa digulir horizontal di 360 px.
+  - [x] Draf tidak muncul di mana pun; slug tidak ada → 404.
+  - [x] `/feed`: RSS 2.0 valid, 20 artikel terbit terbaru; `<link rel="alternate">` di halaman blog.
+  - [x] Test: draf tersembunyi, filter kategori/tag, struktur XML RSS valid (parse dengan `simplexml`), escape judul di XML.
 
 ---
 

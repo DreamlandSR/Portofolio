@@ -34,6 +34,6 @@ class PostFactory extends Factory
 
     public function published(): static
     {
-        return $this->state(fn (): array => ['status' => PublishStatus::Published]);
+        return $this->state(fn (): array => ['status' => PublishStatus::Published, 'published_at' => now()]);
     }
 }

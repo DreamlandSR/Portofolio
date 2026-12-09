@@ -198,3 +198,13 @@ it('menghapus artikel beserta sampul dan tautan tag', function () {
     Storage::disk('public')->assertMissing([$sampul->path, $sampul->thumb_path]);
     $this->assertDatabaseCount('post_tag', 0);
 });
+
+it('menolak slug "rss" karena dipakai halaman berlangganan', function () {
+    $this->actingAs($this->admin)
+        ->post(route('admin.artikel.store'), dataArtikel(['slug' => 'rss']))
+        ->assertSessionHasErrors(['slug' => 'Slug ini dipakai sistem (/blog/rss); pilih slug lain.']);
+
+    $this->actingAs($this->admin)
+        ->post(route('admin.artikel.store'), dataArtikel(['title' => 'RSS', 'slug' => '']))
+        ->assertSessionHasErrors('slug');
+});

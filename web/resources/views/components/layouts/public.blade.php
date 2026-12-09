@@ -3,6 +3,7 @@
     'description' => null,
     'canonical' => null,
     'robots' => null,
+    'rss' => false,
 ])
 <!DOCTYPE html>
 <html lang="id">
@@ -11,6 +12,9 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
         <x-seo :title="$title" :description="$description" :canonical="$canonical" :robots="$robots" />
+        @if ($rss)
+            <link rel="alternate" type="application/rss+xml" title="{{ config('app.name') }} — Blog" href="{{ route('feed') }}">
+        @endif
 
         <x-theme-script />
 

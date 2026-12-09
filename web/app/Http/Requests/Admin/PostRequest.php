@@ -45,6 +45,7 @@ class PostRequest extends FormRequest
             'slug' => [
                 'required', 'string', 'max:160', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/',
                 Rule::unique('posts', 'slug')->ignore($artikel),
+                Rule::notIn(['rss']),
             ],
             'excerpt' => ['required', 'string', 'max:300'],
             'body_md' => ['required', 'string', 'max:100000'],
@@ -82,6 +83,9 @@ class PostRequest extends FormRequest
      */
     public function messages(): array
     {
-        return ['slug.regex' => 'Slug hanya boleh huruf kecil, angka, dan tanda hubung.'];
+        return [
+            'slug.regex' => 'Slug hanya boleh huruf kecil, angka, dan tanda hubung.',
+            'slug.not_in' => 'Slug ini dipakai sistem (/blog/rss); pilih slug lain.',
+        ];
     }
 }
