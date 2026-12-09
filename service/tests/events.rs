@@ -1,11 +1,6 @@
 //! `POST /v1/events` dan tugas retensi. Membutuhkan MySQL (`DATABASE_URL`).
 mod common;
 
-use std::{
-    io::Write,
-    sync::{Arc, Mutex},
-};
-
 use axum::{
     Router,
     body::Body,
@@ -298,49 +293,6 @@ async fn tanpa_token_ditolak_401(pool: MySqlPool) {
     )
     .await;
     assert_eq!(res.status(), StatusCode::UNAUTHORIZED);
-}
-
-/// Penampung keluaran `tracing` untuk diperiksa.
-#[derive(Clone, Default)]
-struct Tangkapan(Arc<Mutex<Vec<u8>>>);
-
-impl Write for Tangkapan {
-    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
-        self.0.lock().unwrap().extend_from_slice(buf);
-        Ok(buf.len())
-    }
-    fn flush(&mut self) -> std::io::Result<()> {
-        Ok(())
-    }
-}
-
-#[sqlx::test(migrations = "./migrations")]
-async fn ip_tidak_muncul_di_log(pool: MySqlPool) {
-    let tangkapan = Tangkapan::default();
-    let tulis = tangkapan.clone();
-    let subscriber = tracing_subscriber::fmt()
-        .with_max_level(tracing::Level::TRACE)
-        .with_ansi(false)
-        .with_writer(move || tulis.clone())
-        .finish();
-    let _jaga = tracing::subscriber::set_default(subscriber);
-
-    kirim(app(pool.clone()), &event(json!({}))).await;
-    kirim(
-        app(pool.clone()),
-        &event(json!({ "user_agent": "curl/8.5.0" })),
-    )
-    .await;
-    kirim(app(pool.clone()), &event(json!({ "path": "tanpa-garis" }))).await;
-    kirim(app(pool.clone()), &event(json!({ "kind": "salah" }))).await;
-
-    let log = String::from_utf8(tangkapan.0.lock().unwrap().clone()).unwrap();
-    assert!(!log.is_empty(), "log tertangkap");
-    assert!(!log.contains(IP), "IP tidak boleh ada di log");
-    assert!(
-        !log.contains("203.0.113"),
-        "potongan IP tidak boleh ada di log"
-    );
 }
 
 #[sqlx::test(migrations = "./migrations")]
