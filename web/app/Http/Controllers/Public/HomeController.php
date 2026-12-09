@@ -7,7 +7,6 @@ use App\Models\Profile;
 use App\Models\Project;
 use App\Models\Skill;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Facades\Route;
 
 final class HomeController extends Controller
 {
@@ -29,19 +28,7 @@ final class HomeController extends Controller
                 ->ordered()
                 ->limit(self::MAKS_PROYEK)
                 ->get(),
-            'ajakan' => $this->ajakanKontak($profil),
+            'ajakan' => route('kontak'),
         ]);
-    }
-
-    /**
-     * Tautan CTA: halaman Kontak bila sudah ada; sebelum itu email publik; selain itu tidak ada.
-     */
-    private function ajakanKontak(?Profile $profil): ?string
-    {
-        if (Route::has('kontak')) {
-            return route('kontak');
-        }
-
-        return filled($profil?->public_email) ? 'mailto:'.$profil->public_email : null;
     }
 }

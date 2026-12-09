@@ -226,7 +226,7 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
   - [x] Test: tiap bagian tampil/tersembunyi sesuai data; urutan benar.
 
 ## T-12: Kelola blog (artikel, kategori, tag, pratinjau)
-- Status: review
+- Status: done
 - Layanan: web
 - Branch: `feat/T-12-kelola-blog`
 - User story: US-14
@@ -238,7 +238,7 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
   - [x] Form Request + Policy; test CRUD, penghapusan kategori terpakai ditolak, pratinjau tersanitasi, otorisasi.
 
 ## T-13: Blog publik + RSS
-- Status: review
+- Status: done
 - Layanan: web
 - Branch: `feat/T-13-blog-publik`
 - User story: US-05, US-06, US-07
@@ -254,18 +254,18 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
 ## Fitur pendukung
 
 ## T-14: Form kontak publik
-- Status: todo
+- Status: review
 - Layanan: web
 - Branch: `feat/T-14-form-kontak`
 - User story: US-08
 - Kriteria penerimaan:
-  - [ ] Migrasi + model `ContactMessage` (name, email, message cast `encrypted`).
-  - [ ] `GET/POST /kontak` dengan `ContactRequest` (nama ≤ 100, email valid ≤ 150, pesan 10–5000).
-  - [ ] Honeypot: terisi → respons sukses palsu, tidak disimpan. Rate limit `contact` 3/10 menit/IP.
-  - [ ] Error per field terhubung ke input (`aria-describedby`, `aria-invalid`); pesan sukses diumumkan (`role="status"`).
-  - [ ] Teks persetujuan + tautan Kebijakan Privasi; tautan LinkedIn/GitHub/email dari profil.
-  - [ ] Data pribadi tidak ditulis ke log.
-  - [ ] Test: sukses tersimpan terenkripsi (nilai mentah di DB ≠ plaintext), validasi, honeypot, throttle ke-4 → 429.
+  - [x] Migrasi + model `ContactMessage` (name, email, message cast `encrypted`).
+  - [x] `GET/POST /kontak` dengan `ContactRequest` (nama ≤ 100, email valid ≤ 150, pesan 10–5000).
+  - [x] Honeypot: terisi → respons sukses palsu, tidak disimpan. Rate limit `contact` 3/10 menit/IP.
+  - [x] Error per field terhubung ke input (`aria-describedby`, `aria-invalid`); pesan sukses diumumkan (`role="status"`).
+  - [x] Teks persetujuan + tautan Kebijakan Privasi; tautan LinkedIn/GitHub/email dari profil.
+  - [x] Data pribadi tidak ditulis ke log.
+  - [x] Test: sukses tersimpan terenkripsi (nilai mentah di DB ≠ plaintext), validasi, honeypot, throttle ke-4 → 429.
 
 ## T-15: Kotak masuk pesan + notifikasi email + retensi
 - Status: todo

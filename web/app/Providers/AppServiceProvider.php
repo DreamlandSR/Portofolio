@@ -2,13 +2,17 @@
 
 namespace App\Providers;
 
+use App\Http\Controllers\Public\ContactController;
 use App\Models\Post;
 use App\Models\Profile;
 use App\Models\Project;
 use App\Models\User;
 use App\Services\ServiceClient;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -32,6 +36,15 @@ class AppServiceProvider extends ServiceProvider
 
         // Satu-satunya peran yang memiliki akses panel admin (docs/ARSITEKTUR.md §8).
         Gate::define('admin', fn (User $user): bool => (bool) $user->is_admin);
+
+        // Form kontak: 3 pesan diterima per 10 menit per IP (salah isi tidak dihitung),
+        // ditambah batas kasar 20 POST per 10 menit untuk bot yang terus mengirim data rusak.
+        RateLimiter::for('contact', fn (Request $request): array => [
+            Limit::perMinutes(10, 3)
+                ->by('kontak-diterima:'.$request->ip())
+                ->after(fn (): bool => $request->attributes->get(ContactController::DITERIMA) === true),
+            Limit::perMinutes(10, 20)->by('kontak-semua:'.$request->ip()),
+        ]);
 
         // Nama pendek & stabil di kolom `*_type` (tidak bergantung nama kelas).
         Relation::enforceMorphMap([
