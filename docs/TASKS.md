@@ -189,7 +189,7 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
   - [x] Test Pest dengan `Http::fake()` (respons contoh dari `openapi.yaml`): file tersimpan, baris dibuat; 503/timeout → error tanpa sisa file; hapus media menghapus file (`Storage::fake`).
 
 ## T-09: Kelola proyek + screenshot
-- Status: review
+- Status: done
 - Layanan: web
 - Branch: `feat/T-09-kelola-proyek`
 - User story: US-13
@@ -202,17 +202,17 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
   - [x] Form Request + Policy; test CRUD, batas 8 gambar, slug unik, otorisasi.
 
 ## T-10: Halaman proyek publik (daftar, filter, detail)
-- Status: todo
+- Status: review
 - Layanan: web
 - Branch: `feat/T-10-proyek-publik`
 - User story: US-03, US-04
 - Kriteria penerimaan:
-  - [ ] `GET /proyek`: hanya proyek terbit; kartu berisi thumbnail, judul, ringkasan, jenis, teknologi; paginasi 12.
-  - [ ] Filter `jenis` dan `teknologi[]` lewat form GET (berfungsi tanpa JS), tersimpan di query string; nilai tidak valid diabaikan; state kosong "tidak ada proyek".
-  - [ ] `GET /proyek/{slug}`: deskripsi, peran, tech stack, galeri (WebP, `alt`, `width`/`height`, lazy-load di luar layar pertama), link demo & repo (`rel="noopener noreferrer"`, `target` bila eksternal).
-  - [ ] Draf/slug tidak ada → 404.
-  - [ ] Test: draf tidak tampil di daftar/detail, kombinasi filter benar, paginasi, N+1 dicegah (eager load; uji jumlah query).
-  - [ ] Cek manual 360 px & keyboard pada filter.
+  - [x] `GET /proyek`: hanya proyek terbit; kartu berisi thumbnail, judul, ringkasan, jenis, teknologi; paginasi 12.
+  - [x] Filter `jenis` dan `teknologi[]` lewat form GET (berfungsi tanpa JS), tersimpan di query string; nilai tidak valid diabaikan; state kosong "tidak ada proyek".
+  - [x] `GET /proyek/{slug}`: deskripsi, peran, tech stack, galeri (WebP, `alt`, `width`/`height`, lazy-load di luar layar pertama), link demo & repo (`rel="noopener noreferrer"`, `target` bila eksternal).
+  - [x] Draf/slug tidak ada → 404.
+  - [x] Test: draf tidak tampil di daftar/detail, kombinasi filter benar, paginasi, N+1 dicegah (eager load; uji jumlah query).
+  - [x] Cek manual 360 px & keyboard pada filter.
 
 ## T-11: Beranda & Tentang
 - Status: todo

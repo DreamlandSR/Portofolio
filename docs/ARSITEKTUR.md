@@ -173,7 +173,7 @@ Tabel ringkasan harian bisa ditambah nanti bila query > 200 ms.
 | GET | `/` | Beranda (route `beranda`) | US-01 |
 | GET | `/tentang` | Tentang | US-02 |
 | GET | `/cv/unduh` | Unduh CV aktif (event `cv_download`; tanpa event `pageview`) | US-02 |
-| GET | `/proyek?jenis=&teknologi[]=&page=` | Daftar + filter | US-03 |
+| GET | `/proyek?jenis=&teknologi[]=&page=` | Daftar + filter (`teknologi[]` = slug keahlian; ATAU dalam teknologi, DAN dengan jenis; nilai tidak dikenal diabaikan; hasil filter `noindex`) | US-03 |
 | GET | `/proyek/{project:slug}` | Detail (404 jika draf) | US-04 |
 | GET | `/blog?page=` | Daftar artikel | US-05 |
 | GET | `/blog/kategori/{category:slug}` | Per kategori | US-05 |
