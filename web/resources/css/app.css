@@ -54,6 +54,15 @@
     --color-danger: var(--warna-danger);
 }
 
+/* Honeypot form kontak: di luar layar (bukan display:none agar tetap terisi bot). */
+.hp {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
 /* Kontrol yang butuh JS disembunyikan bila JS tidak berjalan. */
 html:not(.js) .js-only {
     display: none !important;

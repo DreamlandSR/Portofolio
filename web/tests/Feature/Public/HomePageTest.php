@@ -5,7 +5,6 @@ use App\Models\Media;
 use App\Models\Profile;
 use App\Models\Project;
 use App\Models\Skill;
-use Illuminate\Support\Facades\Route;
 
 function fotoProfil(Profile $profil, string $alt = 'Foto profil'): Media
 {
@@ -74,22 +73,15 @@ it('menampilkan maksimal 6 proyek unggulan yang terbit sesuai urutan dan tertaut
         ->assertSee('href="'.route('proyek.index').'"', false);
 });
 
-it('mengarahkan CTA ke halaman Kontak bila tersedia', function () {
-    Route::get('/kontak', fn () => 'kontak')->name('kontak');
-    Route::getRoutes()->refreshNameLookups();
-
-    $this->get(route('beranda'))->assertSee('href="'.route('kontak').'"', false);
-});
-
-it('memakai email publik sebagai CTA sementara sebelum halaman Kontak ada', function () {
+it('mengarahkan CTA ke halaman Kontak, tanpa membocorkan email lewat mailto', function () {
     Profile::factory()->create(['public_email' => 'halo@contoh.test']);
 
-    expect(Route::has('kontak'))->toBeFalse();
-    $this->get(route('beranda'))->assertSee('href="mailto:halo@contoh.test"', false);
+    $this->get(route('beranda'))
+        ->assertSee('href="'.route('kontak').'"', false)
+        ->assertSeeText('Hubungi saya')
+        ->assertDontSee('mailto:', false);
 });
 
-it('menyembunyikan CTA bila belum ada halaman Kontak maupun email publik', function () {
-    Profile::factory()->create(['public_email' => null]);
-
-    $this->get(route('beranda'))->assertOk()->assertDontSee('mailto:', false)->assertDontSeeText('Hubungi saya');
+it('tetap menampilkan CTA ke Kontak walau profil belum diisi', function () {
+    $this->get(route('beranda'))->assertOk()->assertSee('href="'.route('kontak').'"', false);
 });

@@ -182,7 +182,7 @@ Tabel ringkasan harian bisa ditambah nanti bila query > 200 ms.
 | GET | `/blog/rss` | Penjelasan cara berlangganan + alamat feed (slug artikel `rss` dicadangkan) | US-07 |
 | GET | `/feed` | RSS 2.0 (`application/rss+xml`, tanpa XSLT: sudah dihapus di Chrome 158 dan diberi peringatan di Edge) | US-07 |
 | GET | `/kontak` | Form kontak | US-08 |
-| POST | `/kontak` | Kirim pesan (`throttle:contact` = 3/10 menit/IP, honeypot) | US-08 |
+| POST | `/kontak` | Kirim pesan (`throttle:contact`: 3 pesan diterima/10 menit/IP via `Limit::after`, salah isi tidak dihitung; plus 20 POST/10 menit/IP; honeypot `website` → sukses palsu, tidak disimpan) | US-08 |
 | GET | `/kebijakan-privasi` | Kebijakan Privasi (route `privasi`) | US-11 |
 | GET | `/sitemap.xml` | Sitemap | US-10 |
 | GET | `/robots.txt` | Robots (route, agar URL sitemap mengikuti `APP_URL`) | US-10 |
