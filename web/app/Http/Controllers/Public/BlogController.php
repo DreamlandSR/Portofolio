@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Public;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Post;
+use App\Models\Profile;
 use App\Models\Tag;
+use App\Services\StructuredData;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -44,13 +46,16 @@ final class BlogController extends Controller
         ]);
     }
 
-    public function show(Post $post): View
+    public function show(Post $post, StructuredData $data): View
     {
         abort_unless($post->isPublished(), 404);
 
         $post->load(['category', 'tags' => fn ($q) => $q->orderBy('name'), 'cover']);
 
-        return view('public.blog.show', ['artikel' => $post]);
+        return view('public.blog.show', [
+            'artikel' => $post,
+            'jsonLd' => [$data->blogPosting($post, Profile::query()->first())],
+        ]);
     }
 
     /**

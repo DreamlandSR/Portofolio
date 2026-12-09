@@ -1,5 +1,9 @@
 @php /** @var \App\Models\Post $artikel */ @endphp
-<x-layouts.public :title="$artikel->title" :description="$artikel->excerpt" rss>
+<x-layouts.public
+    :title="$artikel->title" :description="$artikel->excerpt" rss type="article"
+    :image="$artikel->cover?->url()" :image-alt="$artikel->cover?->alt" :image-width="$artikel->cover?->width" :image-height="$artikel->cover?->height"
+    :published-time="$artikel->published_at?->toIso8601String()" :json-ld="$jsonLd"
+>
     <article class="mx-auto max-w-3xl px-4 py-12 sm:py-16">
         <nav aria-label="Remah roti" class="text-sm">
             <a href="{{ route('blog.index') }}" class="font-medium text-accent underline underline-offset-4">← Semua artikel</a>

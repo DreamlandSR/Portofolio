@@ -9,16 +9,19 @@ use App\Models\Experience;
 use App\Models\Profile;
 use App\Models\Skill;
 use App\Services\CvService;
+use App\Services\StructuredData;
 use Illuminate\Contracts\View\View;
 
 final class AboutController extends Controller
 {
-    public function __invoke(CvService $cv): View
+    public function __invoke(CvService $cv, StructuredData $data): View
     {
+        $profil = Profile::query()->with('photo')->first();
         $keahlian = Skill::query()->ordered()->get();
 
         return view('public.about', [
-            'profil' => Profile::query()->first(),
+            'profil' => $profil,
+            'jsonLd' => $profil !== null ? [$data->person($profil)] : [],
             'pengalaman' => Experience::query()->latestFirst()->get(),
             'pendidikan' => Education::query()->latestFirst()->get(),
             'techStack' => collect(SkillGroup::cases())

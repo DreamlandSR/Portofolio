@@ -4,6 +4,13 @@
     'canonical' => null,
     'robots' => null,
     'rss' => false,
+    'image' => null,
+    'imageAlt' => null,
+    'imageWidth' => null,
+    'imageHeight' => null,
+    'type' => 'website',
+    'publishedTime' => null,
+    'jsonLd' => [],
 ])
 <!DOCTYPE html>
 <html lang="id">
@@ -11,7 +18,11 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <x-seo :title="$title" :description="$description" :canonical="$canonical" :robots="$robots" />
+        <x-seo
+            :title="$title" :description="$description" :canonical="$canonical" :robots="$robots"
+            :image="$image" :image-alt="$imageAlt" :image-width="$imageWidth" :image-height="$imageHeight"
+            :type="$type" :published-time="$publishedTime" :json-ld="$jsonLd"
+        />
         @if ($rss)
             <link rel="alternate" type="application/rss+xml" title="{{ config('app.name') }} — Blog" href="{{ route('feed') }}">
         @endif

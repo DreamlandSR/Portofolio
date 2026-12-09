@@ -4,7 +4,7 @@
     $intro = filled($profil?->intro) ? $profil->intro : config('portofolio.deskripsi_default');
     $foto = $profil?->photo;
 @endphp
-<x-layouts.public :description="$intro">
+<x-layouts.public :description="$intro" :json-ld="$jsonLd">
     <section aria-labelledby="judul-beranda" class="mx-auto max-w-5xl px-4 py-16 sm:py-24">
         <div class="flex flex-col-reverse gap-10 md:flex-row md:items-center md:justify-between">
             <div class="max-w-2xl">

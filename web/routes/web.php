@@ -7,6 +7,7 @@ use App\Http\Controllers\Public\CvController;
 use App\Http\Controllers\Public\FeedController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\ProjectController;
+use App\Http\Controllers\Public\SeoController;
 use App\Http\Middleware\RecordPageView;
 use Illuminate\Support\Facades\Route;
 
@@ -37,3 +38,7 @@ Route::middleware(RecordPageView::class)->group(function (): void {
     Route::get('/blog/{post:slug}', [BlogController::class, 'show'])->name('blog.show');
     Route::get('/feed', FeedController::class)->name('feed');
 });
+
+// Untuk mesin pencari: tidak dicatat sebagai kunjungan.
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
