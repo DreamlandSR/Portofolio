@@ -41,6 +41,7 @@ return [
         'string' => ':Attribute tidak boleh lebih dari :max karakter.',
     ],
     'mimes' => ':Attribute harus berupa berkas berjenis: :values.',
+    'mimetypes' => ':Attribute harus berupa berkas berjenis: :values.',
     'min' => [
         'array' => ':Attribute minimal berisi :min item.',
         'file' => ':Attribute minimal :min kilobyte.',
@@ -60,6 +61,7 @@ return [
     'string' => ':Attribute harus berupa teks.',
     'unique' => ':Attribute sudah digunakan.',
     'url' => ':Attribute harus berupa URL yang valid.',
+    'pdf_file' => ':Attribute harus berupa file PDF yang valid.',
     'https_url_on_host' => ':Attribute harus berupa URL https di domain :domains.',
 
     'attributes' => [

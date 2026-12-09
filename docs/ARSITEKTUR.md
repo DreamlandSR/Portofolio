@@ -22,7 +22,8 @@ Versi: 0.1 · Tanggal: 2026-12-08 · Mengacu: `docs/PRD.md` v0.1 · Status: Draf
                  │ MySQL: portofolio_ │                         │ MySQL: portofolio_│
                  │ web                │                         │ service           │
                  └────────────────────┘                         └───────────────────┘
-          storage/app/public (gambar WebP, CV) ── dilayani langsung oleh Nginx
+          storage/app/public (gambar WebP) ── dilayani langsung oleh Nginx
+          storage/app/private (CV PDF) ── hanya lewat GET /cv/unduh (Laravel)
 ```
 
 ## 2. Pembagian tanggung jawab
@@ -301,7 +302,7 @@ Target cakupan: semua kriteria penerimaan PRD punya minimal satu test otomatis, 
 |---|---|---|
 | local | Windows + Laragon; `composer run dev` + `cargo run` | DB `portofolio_web` & `portofolio_service`, `MAIL_MAILER=log`, data dummy dari seeder |
 | staging | VM yang sama, vhost `staging.<domain>`, DB `*_staging`, service port `127.0.0.1:8091` | Data dummy; dilindungi HTTP Basic Auth di Nginx + `noindex` |
-| production | VM Oracle Cloud Always Free (Ubuntu 24.04, ARM64) | Nginx + PHP-FPM 8.4 + MySQL 8 + systemd unit: `portofolio-service`, `portofolio-queue`; cron `schedule:run` |
+| production | VM Oracle Cloud Always Free (Ubuntu 24.04, ARM64) | Nginx + PHP-FPM 8.4 + MySQL 8 + systemd unit: `portofolio-service`, `portofolio-queue`; cron `schedule:run`. Batas upload: Nginx `client_max_body_size 8m`, PHP `upload_max_filesize=8M`, `post_max_size=8M` (CV ≤ 5 MB, gambar ≤ 6 MB) |
 
 ### Deploy
 - Workflow `deploy.yml` dipicu manual (`workflow_dispatch`) dengan GitHub Environment `production` yang **membutuhkan persetujuan** (sesuai Fase 6). Staging boleh otomatis dari `main`.

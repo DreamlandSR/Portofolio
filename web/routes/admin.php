@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\CvController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EducationController;
 use App\Http\Controllers\Admin\ExperienceController;
@@ -34,3 +35,8 @@ Route::resource('pengalaman', ExperienceController::class)
 Route::resource('pendidikan', EducationController::class)
     ->except('show')
     ->parameters(['pendidikan' => 'education']);
+
+Route::get('/cv', [CvController::class, 'index'])->name('cv.index');
+Route::post('/cv', [CvController::class, 'store'])->name('cv.store');
+Route::patch('/cv/{cvFile}', [CvController::class, 'activate'])->name('cv.activate');
+Route::delete('/cv/{cvFile}', [CvController::class, 'destroy'])->name('cv.destroy');

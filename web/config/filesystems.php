@@ -33,7 +33,8 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Tidak dilayani lewat URL; CV hanya keluar lewat GET /cv/unduh.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

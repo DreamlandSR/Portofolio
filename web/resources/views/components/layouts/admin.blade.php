@@ -6,6 +6,7 @@
         ['label' => 'Keahlian', 'route' => 'admin.keahlian.index', 'aktif' => 'admin.keahlian.*'],
         ['label' => 'Pengalaman', 'route' => 'admin.pengalaman.index', 'aktif' => 'admin.pengalaman.*'],
         ['label' => 'Pendidikan', 'route' => 'admin.pendidikan.index', 'aktif' => 'admin.pendidikan.*'],
+        ['label' => 'CV', 'route' => 'admin.cv.index', 'aktif' => 'admin.cv.*'],
         ['label' => 'Keamanan', 'route' => 'admin.keamanan', 'aktif' => 'admin.keamanan*'],
     ];
 @endphp
