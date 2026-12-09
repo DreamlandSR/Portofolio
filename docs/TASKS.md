@@ -139,7 +139,7 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
 - Catatan teknis: `tempest/highlight` 2.30.0 (MIT, hanya butuh PHP ^8.4) terverifikasi dan dipasang; integrasi lewat `CodeBlockRenderer` CommonMark, isi kode di-escape. Warna token `hl-*` di app.css (kontras ≥ 6.5:1 di kedua tema).
 
 ## T-06: Pengalaman & pendidikan
-- Status: review
+- Status: done
 - Layanan: web
 - Branch: `feat/T-06-pengalaman-pendidikan`
 - User story: US-16
@@ -150,16 +150,16 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
   - [x] Form Request + Policy; test CRUD, validasi tanggal, otorisasi.
 
 ## T-07: Kelola CV + unduh CV
-- Status: todo
+- Status: review
 - Layanan: web
 - Branch: `feat/T-07-cv`
 - User story: US-17, sebagian US-02
 - Kriteria penerimaan:
-  - [ ] Migrasi + model `CvFile`; `CvService` menjaga tepat satu CV aktif (transaksi).
-  - [ ] Admin `/admin/cv`: upload PDF (validasi `mimes:pdf` + MIME sniffing, maks. 5 MB), riwayat, jadikan aktif, hapus (file ikut terhapus).
-  - [ ] File disimpan dengan nama acak di disk privat (`local`), bukan `public`.
-  - [ ] Publik `GET /cv/unduh` mengirim CV aktif sebagai `CV-<Nama-Profil>.pdf`; 404 bila tidak ada CV.
-  - [ ] Test: upload non-PDF ditolak, aktif hanya satu, unduhan berheader `Content-Disposition` benar, 404 tanpa CV.
+  - [x] Migrasi + model `CvFile`; `CvService` menjaga tepat satu CV aktif (transaksi).
+  - [x] Admin `/admin/cv`: upload PDF (validasi `mimes:pdf` + MIME sniffing, maks. 5 MB), riwayat, jadikan aktif, hapus (file ikut terhapus).
+  - [x] File disimpan dengan nama acak di disk privat (`local`), bukan `public`.
+  - [x] Publik `GET /cv/unduh` mengirim CV aktif sebagai `CV-<Nama-Profil>.pdf`; 404 bila tidak ada CV.
+  - [x] Test: upload non-PDF ditolak, aktif hanya satu, unduhan berheader `Content-Disposition` benar, 404 tanpa CV.
 - Catatan teknis: pencatatan event unduhan ditambahkan di T-16b.
 
 ## T-08a: Endpoint optimasi gambar
