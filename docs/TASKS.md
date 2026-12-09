@@ -176,7 +176,7 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
 - Catatan teknis: crate `image` 0.25.10 (jpeg/png/webp saja), `webp` 0.3.1 tanpa fitur default (encoder `encode_simple`, bukan `encode` yang `unwrap`), `base64` 0.23.1, `validator` 0.21.0; lisensi semua dependensi lolos daftar `deny.toml` (diperiksa via `cargo metadata`; advisory dicek di CI). Build Windows (MSVC) teruji; Linux lewat CI. Fixture test dibuat di kode (tanpa file biner). JPEG terpotong ditolak lewat cek marker EOI karena decoder JPEG toleran.
 
 ## T-08b: `MediaService` + foto profil
-- Status: review
+- Status: done
 - Layanan: web
 - Branch: `feat/T-08b-media-service`
 - User story: US-18 (foto), prasyarat US-13, US-14
@@ -189,17 +189,17 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
   - [x] Test Pest dengan `Http::fake()` (respons contoh dari `openapi.yaml`): file tersimpan, baris dibuat; 503/timeout → error tanpa sisa file; hapus media menghapus file (`Storage::fake`).
 
 ## T-09: Kelola proyek + screenshot
-- Status: todo
+- Status: review
 - Layanan: web
 - Branch: `feat/T-09-kelola-proyek`
 - User story: US-13
 - Kriteria penerimaan:
-  - [ ] Migrasi + model `Project` (enum `ProjectType`, `PublishStatus`), pivot `project_skill`, factory.
-  - [ ] Admin `/admin/proyek` CRUD sesuai field PRD; slug otomatis & unik, bisa diubah; URL demo/repo tervalidasi; `published_at` terisi saat pertama terbit.
-  - [ ] Teknologi dipilih dari daftar keahlian (multi-pilih).
-  - [ ] Screenshot: upload lewat `MediaService` (maks. 8, `alt` wajib), ubah urutan, pilih sampul, ubah alt, hapus.
-  - [ ] Hapus proyek → semua media & file ikut terhapus.
-  - [ ] Form Request + Policy; test CRUD, batas 8 gambar, slug unik, otorisasi.
+  - [x] Migrasi + model `Project` (enum `ProjectType`, `PublishStatus`), pivot `project_skill`, factory.
+  - [x] Admin `/admin/proyek` CRUD sesuai field PRD; slug otomatis & unik, bisa diubah; URL demo/repo tervalidasi; `published_at` terisi saat pertama terbit.
+  - [x] Teknologi dipilih dari daftar keahlian (multi-pilih).
+  - [x] Screenshot: upload lewat `MediaService` (maks. 8, `alt` wajib), ubah urutan, pilih sampul, ubah alt, hapus.
+  - [x] Hapus proyek → semua media & file ikut terhapus.
+  - [x] Form Request + Policy; test CRUD, batas 8 gambar, slug unik, otorisasi.
 
 ## T-10: Halaman proyek publik (daftar, filter, detail)
 - Status: todo

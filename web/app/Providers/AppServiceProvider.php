@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Profile;
+use App\Models\Project;
 use App\Models\User;
 use App\Services\ServiceClient;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -34,6 +35,7 @@ class AppServiceProvider extends ServiceProvider
         // Nama pendek & stabil di kolom `*_type` (tidak bergantung nama kelas).
         Relation::enforceMorphMap([
             'profile' => Profile::class,
+            'project' => Project::class,
             'user' => User::class,
         ]);
     }

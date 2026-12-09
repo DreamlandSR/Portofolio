@@ -6,6 +6,8 @@ use App\Http\Controllers\Admin\EducationController;
 use App\Http\Controllers\Admin\ExperienceController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\ProfileController;
+use App\Http\Controllers\Admin\ProjectController;
+use App\Http\Controllers\Admin\ProjectImageController;
 use App\Http\Controllers\Admin\SecurityController;
 use App\Http\Controllers\Admin\SkillController;
 use Illuminate\Support\Facades\Route;
@@ -43,3 +45,9 @@ Route::patch('/cv/{cvFile}', [CvController::class, 'activate'])->name('cv.activa
 Route::delete('/cv/{cvFile}', [CvController::class, 'destroy'])->name('cv.destroy');
 
 Route::delete('/media/{media}', [MediaController::class, 'destroy'])->name('media.destroy');
+
+Route::resource('proyek', ProjectController::class)
+    ->except('show')
+    ->parameters(['proyek' => 'project']);
+Route::post('/proyek/{project}/gambar', [ProjectImageController::class, 'store'])->name('proyek.gambar.store');
+Route::patch('/proyek/{project}/gambar', [ProjectImageController::class, 'update'])->name('proyek.gambar.update');

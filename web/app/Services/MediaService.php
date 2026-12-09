@@ -8,6 +8,7 @@ use App\Services\Data\OptimizedImage;
 use App\Services\Exceptions\MediaUploadFailed;
 use App\Services\Exceptions\ServiceRejected;
 use App\Services\Exceptions\ServiceUnavailable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -79,6 +80,8 @@ final class MediaService
                         ->each(fn (Media $lama) => $this->delete($lama));
                 }
 
+                $sekoleksi = fn () => $this->sekoleksi($owner->getMorphClass(), $owner->getKey(), $collection);
+
                 $media = new Media([
                     'collection' => $collection,
                     'path' => $path,
@@ -87,6 +90,9 @@ final class MediaService
                     'height' => $gambar->full->height,
                     'size_bytes' => strlen($gambar->full->bytes),
                     'alt' => $alt,
+                    // Gambar baru di urutan terakhir; yang pertama otomatis menjadi sampul.
+                    'sort_order' => (int) $sekoleksi()->lockForUpdate()->max('sort_order') + 1,
+                    'is_cover' => $collection->hasCover() && ! $sekoleksi()->where('is_cover', true)->exists(),
                 ]);
                 $media->mediable()->associate($owner);
                 $media->save();
@@ -102,11 +108,47 @@ final class MediaService
 
     /**
      * Menghapus baris lalu kedua filenya (setelah transaksi, bila ada, berhasil).
+     * Bila yang dihapus adalah sampul, gambar berikutnya menjadi sampul.
      */
     public function delete(Media $media): void
     {
-        DB::transaction(fn () => $media->delete());
+        DB::transaction(function () use ($media): void {
+            $media->delete();
+
+            if ($media->is_cover) {
+                $this->sekoleksi($media->mediable_type, $media->mediable_id, $media->collection)
+                    ->orderBy('sort_order')
+                    ->orderBy('id')
+                    ->first()
+                    ?->update(['is_cover' => true]);
+            }
+        });
 
         DB::afterCommit(fn () => Storage::disk(Media::DISK)->delete([$media->path, $media->thumb_path]));
+    }
+
+    /**
+     * Menghapus semua media milik `$owner` (dipakai saat pemiliknya dihapus).
+     */
+    public function deleteAllFor(Model $owner): void
+    {
+        $semua = Media::query()->whereMorphedTo('mediable', $owner)->get();
+
+        DB::transaction(fn () => Media::query()->whereKey($semua->modelKeys())->delete());
+
+        DB::afterCommit(fn () => Storage::disk(Media::DISK)->delete(
+            $semua->flatMap(fn (Media $m): array => [$m->path, $m->thumb_path])->all(),
+        ));
+    }
+
+    /**
+     * @return Builder<Media>
+     */
+    private function sekoleksi(string $mediableType, int|string $mediableId, MediaCollection $collection): Builder
+    {
+        return Media::query()
+            ->where('mediable_type', $mediableType)
+            ->where('mediable_id', $mediableId)
+            ->where('collection', $collection);
     }
 }

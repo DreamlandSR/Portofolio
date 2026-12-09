@@ -20,6 +20,14 @@ enum MediaCollection: string
         };
     }
 
+    /**
+     * Koleksi yang memiliki satu gambar sampul (screenshot proyek).
+     */
+    public function hasCover(): bool
+    {
+        return $this === self::Screenshots;
+    }
+
     public function thumbWidth(): int
     {
         return match ($this) {
