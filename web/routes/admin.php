@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\EducationController;
+use App\Http\Controllers\Admin\ExperienceController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\SecurityController;
 use App\Http\Controllers\Admin\SkillController;
@@ -24,3 +26,11 @@ Route::put('/profil', [ProfileController::class, 'update'])->name('profil.update
 Route::resource('keahlian', SkillController::class)
     ->except('show')
     ->parameters(['keahlian' => 'skill']);
+
+Route::resource('pengalaman', ExperienceController::class)
+    ->except('show')
+    ->parameters(['pengalaman' => 'experience']);
+
+Route::resource('pendidikan', EducationController::class)
+    ->except('show')
+    ->parameters(['pendidikan' => 'education']);

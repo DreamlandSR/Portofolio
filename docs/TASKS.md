@@ -125,7 +125,7 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
 ## Konten inti
 
 ## T-05: Profil, keahlian, dan `MarkdownRenderer`
-- Status: review
+- Status: done
 - Layanan: web
 - Branch: `feat/T-05-profil-keahlian`
 - User story: US-15, US-18 (tanpa foto)
@@ -139,15 +139,15 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
 - Catatan teknis: `tempest/highlight` 2.30.0 (MIT, hanya butuh PHP ^8.4) terverifikasi dan dipasang; integrasi lewat `CodeBlockRenderer` CommonMark, isi kode di-escape. Warna token `hl-*` di app.css (kontras ≥ 6.5:1 di kedua tema).
 
 ## T-06: Pengalaman & pendidikan
-- Status: todo
+- Status: review
 - Layanan: web
 - Branch: `feat/T-06-pengalaman-pendidikan`
 - User story: US-16
 - Kriteria penerimaan:
-  - [ ] Migrasi + model + factory `Experience`, `Education`.
-  - [ ] Admin `/admin/pengalaman` dan `/admin/pendidikan` CRUD; `ended_on` kosong = "sekarang"; validasi selesai ≥ mulai.
-  - [ ] Deskripsi pengalaman dirender lewat `MarkdownRenderer`.
-  - [ ] Form Request + Policy; test CRUD, validasi tanggal, otorisasi.
+  - [x] Migrasi + model + factory `Experience`, `Education`.
+  - [x] Admin `/admin/pengalaman` dan `/admin/pendidikan` CRUD; `ended_on` kosong = "sekarang"; validasi selesai ≥ mulai.
+  - [x] Deskripsi pengalaman dirender lewat `MarkdownRenderer`.
+  - [x] Form Request + Policy; test CRUD, validasi tanggal, otorisasi.
 
 ## T-07: Kelola CV + unduh CV
 - Status: todo

@@ -1,8 +1,6 @@
 <x-layouts.admin title="Keahlian">
     <div class="flex justify-end">
-        <a href="{{ route('admin.keahlian.create') }}" class="inline-flex min-h-11 items-center rounded-md bg-accent px-4 font-medium text-on-accent hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-            Tambah keahlian
-        </a>
+        <x-admin.add-link :href="route('admin.keahlian.create')">Tambah keahlian</x-admin.add-link>
     </div>
 
     @forelse ($kelompok as $isi)
@@ -22,16 +20,12 @@
                                 Urutan {{ $keahlian->sort_order }}@if ($keahlian->level) · Tingkat {{ $keahlian->level }}/5 @endif
                             </p>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <a href="{{ route('admin.keahlian.edit', $keahlian) }}" class="inline-flex min-h-11 items-center rounded-md border border-line px-3 font-medium hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-                                Ubah<span class="sr-only"> {{ $keahlian->name }}</span>
-                            </a>
-                            <form method="POST" action="{{ route('admin.keahlian.destroy', $keahlian) }}" data-konfirmasi="Hapus keahlian &quot;{{ $keahlian->name }}&quot;?">
-                                @csrf
-                                @method('DELETE')
-                                <x-form.button variant="danger" class="px-3">Hapus<span class="sr-only"> {{ $keahlian->name }}</span></x-form.button>
-                            </form>
-                        </div>
+                        <x-admin.row-actions
+                            :edit="route('admin.keahlian.edit', $keahlian)"
+                            :destroy="route('admin.keahlian.destroy', $keahlian)"
+                            :nama="$keahlian->name"
+                            jenis="keahlian"
+                        />
                     </li>
                 @endforeach
             </ul>

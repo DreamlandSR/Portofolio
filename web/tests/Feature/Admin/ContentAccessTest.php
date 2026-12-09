@@ -1,7 +1,10 @@
 <?php
 
+use App\Models\Education;
+use App\Models\Experience;
 use App\Models\Skill;
 use App\Models\User;
+use Illuminate\Auth\Middleware\Authorize;
 
 /**
  * @return array<string, array{0: string, 1: Closure(): string}>
@@ -17,6 +20,18 @@ function aksiKontenAdmin(): array
         'keahlian edit' => ['get', fn () => route('admin.keahlian.edit', Skill::factory()->create())],
         'keahlian update' => ['put', fn () => route('admin.keahlian.update', Skill::factory()->create())],
         'keahlian destroy' => ['delete', fn () => route('admin.keahlian.destroy', Skill::factory()->create())],
+        'pengalaman index' => ['get', fn () => route('admin.pengalaman.index')],
+        'pengalaman create' => ['get', fn () => route('admin.pengalaman.create')],
+        'pengalaman store' => ['post', fn () => route('admin.pengalaman.store')],
+        'pengalaman edit' => ['get', fn () => route('admin.pengalaman.edit', Experience::factory()->create())],
+        'pengalaman update' => ['put', fn () => route('admin.pengalaman.update', Experience::factory()->create())],
+        'pengalaman destroy' => ['delete', fn () => route('admin.pengalaman.destroy', Experience::factory()->create())],
+        'pendidikan index' => ['get', fn () => route('admin.pendidikan.index')],
+        'pendidikan create' => ['get', fn () => route('admin.pendidikan.create')],
+        'pendidikan store' => ['post', fn () => route('admin.pendidikan.store')],
+        'pendidikan edit' => ['get', fn () => route('admin.pendidikan.edit', Education::factory()->create())],
+        'pendidikan update' => ['put', fn () => route('admin.pendidikan.update', Education::factory()->create())],
+        'pendidikan destroy' => ['delete', fn () => route('admin.pendidikan.destroy', Education::factory()->create())],
     ];
 }
 
@@ -60,3 +75,28 @@ it('menampilkan menu Profil dan Keahlian dengan penanda halaman aktif', function
         ->assertSee('href="'.route('admin.profil.edit').'"', false)
         ->assertDontSee('href="'.route('admin.profil.edit').'" aria-current="page"', false);
 });
+
+it('menolak policy pengalaman dan pendidikan untuk non-admin', function () {
+    $user = User::factory()->create();
+    $admin = User::factory()->admin()->create();
+    $pengalaman = Experience::factory()->create();
+    $pendidikan = Education::factory()->create();
+
+    foreach (['update', 'delete'] as $aksi) {
+        expect($user->can($aksi, $pengalaman))->toBeFalse()
+            ->and($user->can($aksi, $pendidikan))->toBeFalse()
+            ->and($admin->can($aksi, $pengalaman))->toBeTrue()
+            ->and($admin->can($aksi, $pendidikan))->toBeTrue();
+    }
+
+    expect($user->can('create', Experience::class))->toBeFalse()
+        ->and($user->can('viewAny', Education::class))->toBeFalse();
+});
+
+it('tetap menolak non-admin lewat Gate di controller bila middleware can:admin terlewat', function (string $method, Closure $url) {
+    $user = User::factory()->withTwoFactor()->create();
+
+    $this->withoutMiddleware(Authorize::class)
+        ->actingAs($user)->{$method}($url())
+        ->assertForbidden();
+})->with(aksiKontenAdmin());
