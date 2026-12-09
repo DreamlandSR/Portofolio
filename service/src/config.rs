@@ -46,6 +46,28 @@ impl Default for ImageConfig {
     }
 }
 
+/// Pengaturan pencatatan event kunjungan.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EventsConfig {
+    /// Event lebih tua dari ini dihapus tugas retensi harian.
+    pub retention_days: u32,
+    /// Host situs sendiri; referrer dari host ini (dan subdomainnya) tidak disimpan.
+    pub site_hosts: Vec<String>,
+}
+
+impl EventsConfig {
+    pub const RETENSI_DEFAULT: u32 = 400;
+}
+
+impl Default for EventsConfig {
+    fn default() -> Self {
+        Self {
+            retention_days: Self::RETENSI_DEFAULT,
+            site_hosts: Vec::new(),
+        }
+    }
+}
+
 /// Konfigurasi hasil baca environment. Secret disimpan sebagai [`SecretString`]
 /// sehingga tidak ikut tercetak lewat `Debug`.
 #[derive(Debug)]
@@ -54,6 +76,7 @@ pub struct Config {
     pub database_url: SecretString,
     pub service_token: SecretString,
     pub image: ImageConfig,
+    pub events: EventsConfig,
 }
 
 impl Config {
@@ -97,13 +120,49 @@ impl Config {
             queue_wait: bawaan.queue_wait,
         };
 
+        let events = EventsConfig {
+            retention_days: angka(
+                &ambil,
+                "EVENTS_RETENTION_DAYS",
+                EventsConfig::RETENSI_DEFAULT,
+                1..=3650,
+            )?,
+            site_hosts: host_situs(ambil("SITE_HOSTS").as_deref())?,
+        };
+
         Ok(Self {
             addr,
             database_url: SecretString::from(database_url),
             service_token: SecretString::from(service_token),
             image,
+            events,
         })
     }
+}
+
+/// Mengurai `SITE_HOSTS` (dipisah koma) menjadi daftar host huruf kecil yang valid.
+fn host_situs(teks: Option<&str>) -> Result<Vec<String>, ConfigError> {
+    let Some(teks) = teks else {
+        return Ok(Vec::new());
+    };
+
+    teks.split(',')
+        .map(|h| h.trim().trim_end_matches('.').to_ascii_lowercase())
+        .filter(|h| !h.is_empty())
+        .map(|h| {
+            let valid = h.len() <= 253
+                && h.split('.').all(|label| {
+                    !label.is_empty()
+                        && label.len() <= 63
+                        && label.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
+                });
+            if valid {
+                Ok(h)
+            } else {
+                Err(ConfigError::TidakValid("SITE_HOSTS"))
+            }
+        })
+        .collect()
 }
 
 /// Membaca angka opsional dari env: default bila kosong, galat bila bukan angka atau di luar rentang.
@@ -251,6 +310,44 @@ mod tests {
                     ("DATABASE_URL", URL),
                     ("SERVICE_TOKEN", TOKEN),
                     (kunci, nilai),
+                ]))
+                .unwrap_err(),
+                ConfigError::TidakValid(kunci),
+                "{kunci}={nilai}"
+            );
+        }
+    }
+
+    #[test]
+    fn membaca_pengaturan_event() {
+        let bawaan =
+            Config::from_lookup(env(&[("DATABASE_URL", URL), ("SERVICE_TOKEN", TOKEN)])).unwrap();
+        assert_eq!(bawaan.events, EventsConfig::default());
+
+        let config = Config::from_lookup(env(&[
+            ("DATABASE_URL", URL),
+            ("SERVICE_TOKEN", TOKEN),
+            ("EVENTS_RETENTION_DAYS", "30"),
+            ("SITE_HOSTS", " Contoh.ID , www.contoh.id., "),
+        ]))
+        .unwrap();
+        assert_eq!(config.events.retention_days, 30);
+        assert_eq!(config.events.site_hosts, vec!["contoh.id", "www.contoh.id"]);
+    }
+
+    #[test]
+    fn menolak_pengaturan_event_tidak_valid() {
+        for (kunci, nilai) in [
+            ("EVENTS_RETENTION_DAYS", "0"),
+            ("EVENTS_RETENTION_DAYS", "9999"),
+            ("SITE_HOSTS", "https://contoh.id"),
+            ("SITE_HOSTS", "contoh..id"),
+        ] {
+            assert_eq!(
+                Config::from_lookup(env(&[
+                    ("DATABASE_URL", URL),
+                    ("SERVICE_TOKEN", TOKEN),
+                    (kunci, nilai)
                 ]))
                 .unwrap_err(),
                 ConfigError::TidakValid(kunci),

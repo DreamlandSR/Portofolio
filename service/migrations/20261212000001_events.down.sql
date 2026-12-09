@@ -1,0 +1,2 @@
+DROP TABLE IF EXISTS daily_salts;
+DROP TABLE IF EXISTS events;
