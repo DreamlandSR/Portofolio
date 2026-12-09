@@ -1,6 +1,6 @@
 //! Konfigurasi service dari environment.
 
-use std::net::SocketAddr;
+use std::{net::SocketAddr, ops::RangeInclusive, str::FromStr, time::Duration};
 
 use secrecy::SecretString;
 
@@ -19,6 +19,33 @@ pub enum ConfigError {
     TokenTerlaluPendek,
 }
 
+/// Batas & pengaturan optimasi gambar (`IMAGE_*`, docs/ARSITEKTUR.md §9).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ImageConfig {
+    /// Ukuran file maksimum (byte).
+    pub max_bytes: usize,
+    /// Resolusi maksimum (lebar × tinggi), diperiksa dari header sebelum decode penuh.
+    pub max_pixels: u64,
+    /// Jumlah proses gambar paralel (semaphore).
+    pub concurrency: usize,
+    /// Kualitas WebP lossy (1–100).
+    pub webp_quality: f32,
+    /// Lama menunggu giliran sebelum menjawab `503 busy`.
+    pub queue_wait: Duration,
+}
+
+impl Default for ImageConfig {
+    fn default() -> Self {
+        Self {
+            max_bytes: 6 * 1024 * 1024,
+            max_pixels: 40_000_000,
+            concurrency: 2,
+            webp_quality: 82.0,
+            queue_wait: Duration::from_secs(5),
+        }
+    }
+}
+
 /// Konfigurasi hasil baca environment. Secret disimpan sebagai [`SecretString`]
 /// sehingga tidak ikut tercetak lewat `Debug`.
 #[derive(Debug)]
@@ -26,6 +53,7 @@ pub struct Config {
     pub addr: SocketAddr,
     pub database_url: SecretString,
     pub service_token: SecretString,
+    pub image: ImageConfig,
 }
 
 impl Config {
@@ -50,11 +78,52 @@ impl Config {
             return Err(ConfigError::TokenTerlaluPendek);
         }
 
+        let bawaan = ImageConfig::default();
+        let image = ImageConfig {
+            max_bytes: angka(
+                &ambil,
+                "IMAGE_MAX_BYTES",
+                bawaan.max_bytes,
+                1..=50 * 1024 * 1024,
+            )?,
+            max_pixels: angka(
+                &ambil,
+                "IMAGE_MAX_PIXELS",
+                bawaan.max_pixels,
+                1..=200_000_000,
+            )?,
+            concurrency: angka(&ambil, "IMAGE_CONCURRENCY", bawaan.concurrency, 1..=16)?,
+            webp_quality: f32::from(angka(&ambil, "IMAGE_WEBP_QUALITY", 82_u8, 1..=100)?),
+            queue_wait: bawaan.queue_wait,
+        };
+
         Ok(Self {
             addr,
             database_url: SecretString::from(database_url),
             service_token: SecretString::from(service_token),
+            image,
         })
+    }
+}
+
+/// Membaca angka opsional dari env: default bila kosong, galat bila bukan angka atau di luar rentang.
+fn angka<T>(
+    ambil: &impl Fn(&'static str) -> Option<String>,
+    kunci: &'static str,
+    bawaan: T,
+    rentang: RangeInclusive<T>,
+) -> Result<T, ConfigError>
+where
+    T: FromStr + PartialOrd,
+{
+    match ambil(kunci) {
+        None => Ok(bawaan),
+        Some(teks) => teks
+            .trim()
+            .parse::<T>()
+            .ok()
+            .filter(|nilai| rentang.contains(nilai))
+            .ok_or(ConfigError::TidakValid(kunci)),
     }
 }
 
@@ -134,6 +203,60 @@ mod tests {
             .unwrap_err(),
             ConfigError::TidakValid("SERVICE_ADDR")
         );
+    }
+
+    #[test]
+    fn memakai_batas_gambar_default() {
+        let config =
+            Config::from_lookup(env(&[("DATABASE_URL", URL), ("SERVICE_TOKEN", TOKEN)])).unwrap();
+
+        assert_eq!(config.image, ImageConfig::default());
+        assert_eq!(config.image.max_bytes, 6_291_456);
+        assert_eq!(config.image.max_pixels, 40_000_000);
+        assert_eq!(config.image.concurrency, 2);
+        assert_eq!(config.image.webp_quality, 82.0);
+    }
+
+    #[test]
+    fn membaca_batas_gambar_dari_env() {
+        let config = Config::from_lookup(env(&[
+            ("DATABASE_URL", URL),
+            ("SERVICE_TOKEN", TOKEN),
+            ("IMAGE_MAX_BYTES", "1048576"),
+            ("IMAGE_MAX_PIXELS", "1000000"),
+            ("IMAGE_CONCURRENCY", "4"),
+            ("IMAGE_WEBP_QUALITY", "75"),
+        ]))
+        .unwrap();
+
+        assert_eq!(config.image.max_bytes, 1_048_576);
+        assert_eq!(config.image.max_pixels, 1_000_000);
+        assert_eq!(config.image.concurrency, 4);
+        assert_eq!(config.image.webp_quality, 75.0);
+    }
+
+    #[test]
+    fn menolak_batas_gambar_tidak_valid() {
+        for (kunci, nilai) in [
+            ("IMAGE_MAX_BYTES", "0"),
+            ("IMAGE_MAX_BYTES", "enam"),
+            ("IMAGE_MAX_PIXELS", "-1"),
+            ("IMAGE_CONCURRENCY", "0"),
+            ("IMAGE_CONCURRENCY", "99"),
+            ("IMAGE_WEBP_QUALITY", "0"),
+            ("IMAGE_WEBP_QUALITY", "101"),
+        ] {
+            assert_eq!(
+                Config::from_lookup(env(&[
+                    ("DATABASE_URL", URL),
+                    ("SERVICE_TOKEN", TOKEN),
+                    (kunci, nilai),
+                ]))
+                .unwrap_err(),
+                ConfigError::TidakValid(kunci),
+                "{kunci}={nilai}"
+            );
+        }
     }
 
     #[test]
