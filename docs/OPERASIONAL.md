@@ -91,6 +91,9 @@ Script yang dipasang ke `/usr/local/sbin/`: `portofolio-deploy`, `portofolio-rol
      - `production`: secrets `SSH_HOST`, `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS`; variable
        `SITE_URL=https://<domain>`; **Required reviewers = pemilik**; *Deployment branches*: `main`.
    - Hapus file `deploy_portofolio` lokal setelah disalin ke GitHub.
+   - **Nyalakan saklar deploy**: Settings → Secrets and variables → Actions → *Variables* (tingkat
+     repo) → `DEPLOY_AKTIF` = `true`. Tanpa ini workflow *deploy* selalu dilewati — sengaja,
+     agar `main` tidak merah selama server belum ada. Set `false` untuk menghentikan semua deploy.
 6. **Deploy pertama**: Actions → *deploy* → Run workflow → `staging`, ref `main`. Setelah hijau,
    ulangi untuk `production` (menunggu persetujuan Anda).
 7. **Akun admin** (produksi; staging boleh memakai data dummy):

@@ -30,10 +30,24 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Saklar: deploy hanya berjalan bila repo variable DEPLOY_AKTIF = true
+  # (Settings → Secrets and variables → Actions → Variables). Selama server belum ada,
+  # semua job dilewati (abu-abu), bukan gagal.
+  nonaktif:
+    runs-on: ubuntu-latest
+    if: vars.DEPLOY_AKTIF != 'true' && github.event_name == 'workflow_dispatch'
+    steps:
+      - name: Deploy dinonaktifkan
+        run: |
+          echo "::notice::Deploy dinonaktifkan: set repo variable DEPLOY_AKTIF=true setelah server siap (docs/OPERASIONAL.md §3)."
+          echo "Deploy dinonaktifkan (DEPLOY_AKTIF belum \`true\`)." >> "$GITHUB_STEP_SUMMARY"
+
   siapkan:
     runs-on: ubuntu-latest
     # workflow_run: hanya bila run pemicunya sukses (run lain yang gagal tidak memicu deploy).
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: >-
+      vars.DEPLOY_AKTIF == 'true' &&
+      (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
     outputs:
       environment: ${{ steps.tentukan.outputs.environment }}
       sha: ${{ steps.tentukan.outputs.sha }}

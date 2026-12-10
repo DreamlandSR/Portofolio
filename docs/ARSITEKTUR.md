@@ -320,7 +320,7 @@ Target cakupan: semua kriteria penerimaan PRD punya minimal satu test otomatis, 
 
 ### Deploy
 - Berkas: `deploy/` (Nginx, PHP-FPM, systemd, cron, contoh env, script); prosedur lengkap di `docs/OPERASIONAL.md`.
-- Workflow `deploy.yml`: staging otomatis setelah CI `web` & `service` hijau di `main`; produksi hanya `workflow_dispatch` dengan GitHub Environment `production` yang **membutuhkan persetujuan** (Fase 6). Actions SSH sebagai user `deploy` yang hanya boleh menjalankan `sudo portofolio-deploy|portofolio-rollback`.
+- Workflow `deploy.yml` (aktif hanya bila repo variable `DEPLOY_AKTIF=true`): staging otomatis setelah CI `web` & `service` hijau di `main`; produksi hanya `workflow_dispatch` dengan GitHub Environment `production` yang **membutuhkan persetujuan** (Fase 6). Actions SSH sebagai user `deploy` yang hanya boleh menjalankan `sudo portofolio-deploy|portofolio-rollback`.
 - Rilis per direktori: `/srv/portofolio/<env>/releases/<waktu>-<sha>` + symlink `current` (atomik); `.env` & `storage` di `shared/`. Langkah: `git archive` → `composer install --no-dev` → `npm ci && npm run build` → `cargo build --release --locked` (cache target di `shared/`) → `migrate --force` → `optimize` → pindah symlink → reload PHP-FPM, restart service & queue → cek `/health` + beranda HTTPS. Cek gagal → otomatis kembali ke rilis sebelumnya.
 - Isolasi: user sistem per lingkungan (`portofolio-production`, `portofolio-staging`), pool PHP-FPM & unit systemd terpisah (`portofolio-service@<env>`, `portofolio-queue@<env>`, dengan pengerasan systemd); user DB per layanan per lingkungan dengan hak hanya pada DB-nya.
 - Rollback: `portofolio-rollback <env> [rilis]` (5 rilis disimpan); migrasi tidak di-rollback otomatis, jadi migrasi dibuat kompatibel mundur.
