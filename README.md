@@ -9,7 +9,7 @@ Monorepo website Portofolio:
 | `docs/` | PRD, arsitektur, daftar tugas, kontrak API (`api/openapi.yaml`) |
 | `.agents/skills/` | Skill agent: `alur-pembuatan-website`, `review-standar-website` |
 | `.github/workflows/` | CI: web, service, api (lint OpenAPI), infra (shellcheck, nginx -t), secrets; `deploy` (staging otomatis, produksi dengan persetujuan) |
-| `scripts/` | Script setup lingkungan lokal |
+| `scripts/` | Script setup lingkungan lokal + demo sementara lewat Cloudflare Quick Tunnel |
 | `deploy/` | Konfigurasi server (Nginx, PHP-FPM, systemd, cron) + script provisioning, deploy, rollback, backup, restore |
 
 Aturan untuk agent AI ada di `AGENTS.md` (root), `web/AGENTS.md`, dan `service/AGENTS.md`.
@@ -58,6 +58,26 @@ composer run dev
 cd service
 cargo run        # http://127.0.0.1:8090/health
 ```
+
+## Demo sementara lewat internet (gratis, tanpa akun)
+
+Untuk menunjukkan situs lokal ke orang lain (mis. perekrut) tanpa server, pakai Cloudflare Quick Tunnel:
+
+```powershell
+winget install --id Cloudflare.cloudflared   # sekali saja, lalu buka PowerShell baru
+powershell -ExecutionPolicy Bypass -File scripts\demo-tunnel.ps1             # berhenti otomatis setelah 120 menit
+powershell -ExecutionPolicy Bypass -File scripts\demo-tunnel.ps1 -Menit 30   # atau tentukan sendiri
+```
+
+Script mencetak alamat `https://….trycloudflare.com` (berubah setiap dijalankan). Selama demo:
+- `web\.env` diubah ke mode aman (`APP_DEBUG=false`, `APP_ENV=production`) dan **dipulihkan otomatis** saat
+  berhenti (Ctrl+C). Bila jendela tertutup paksa: `scripts\demo-tunnel.ps1 -Pulihkan`.
+- Panel admin, form kontak, dan semua permintaan tulis **diblokir** (`scripts\demo-router.php`), sehingga
+  tidak ada data pribadi pengunjung yang terkumpul. Buka dengan `-IzinkanKontak` / `-IzinkanAdmin` bila perlu.
+- **Semua isi situs lokal (termasuk CV yang diunggah) terlihat publik** — pakai data dummy atau data yang
+  memang siap dipublikasikan. Laptop harus tetap menyala; bukan pengganti hosting produksi.
+
+Uji mode demo tanpa membuka ke internet: `scripts\demo-tunnel.ps1 -TanpaTunnel -Menit 5`.
 
 ## Pemeriksaan sebelum PR
 
