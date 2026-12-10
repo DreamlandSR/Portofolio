@@ -42,7 +42,8 @@ Berkas lain di VM: `/etc/portofolio/deploy.conf` (REPO_URL, DOMAIN), `/etc/porto
 `/root/portofolio-staging-basic-auth.txt`, `/etc/cron.d/portofolio`, `/var/backups/portofolio/`.
 
 Script yang dipasang ke `/usr/local/sbin/`: `portofolio-deploy`, `portofolio-rollback`,
-`portofolio-backup`, `portofolio-restore` (sumber: `deploy/scripts/`).
+`portofolio-backup`, `portofolio-restore`, `portofolio-impor-konten` (sumber: `deploy/scripts/`); daftar
+tabel konten di `/usr/local/share/portofolio/konten-tabel.txt`.
 
 ## 2. Yang perlu disiapkan pemilik
 
@@ -100,7 +101,8 @@ Script yang dipasang ke `/usr/local/sbin/`: `portofolio-deploy`, `portofolio-rol
    ```bash
    sudo -u portofolio-production php /srv/portofolio/production/current/web/artisan admin:create
    ```
-   Masuk ke `/admin`, aktifkan 2FA, isi profil, unggah CV.
+   Masuk ke `/admin`, aktifkan 2FA, isi profil, unggah CV — atau **impor konten yang sudah diisi di
+   laptop** (§12).
 8. **Backup ke Object Storage** (lihat §6) dan **pemantau uptime** (lihat §7).
 
 ## 4. Deploy
@@ -248,3 +250,50 @@ dan firewall dilewati (`--skip-tls --skip-firewall`):
 
 Belum teruji (butuh VM & domain asli): ARM64, certbot sungguhan, iptables image Oracle, rclone ke
 Object Storage, GitHub Actions end-to-end, UptimeRobot.
+
+## 12. Memindahkan konten dari laptop (T-21)
+
+Konten yang diisi di situs lokal (Laragon) bisa dipindahkan ke staging/produksi tanpa diketik ulang.
+
+**Yang ikut:** profil, keahlian, pengalaman, pendidikan, CV, proyek, artikel, kategori, tag (tabel di
+`deploy/konten-tabel.txt`) + gambar & berkas CV yang dirujuk database.
+**Yang tidak ikut:** akun admin (buat dengan `admin:create`), sesi, cache, antrean, **pesan kontak**
+(data pribadi pengunjung), dan statistik kunjungan.
+
+1. **Di laptop** (PowerShell, Laragon menyala):
+   ```powershell
+   cd C:\Project\Portofolio
+   git pull
+   powershell -ExecutionPolicy Bypass -File scripts\ekspor-konten.ps1
+   ```
+   Hasil: `ekspor\konten-<waktu>.tar.gz` (diabaikan git). Arsip berisi CV & data profil — jangan
+   dibagikan.
+2. **Samakan versi:** server harus menjalankan commit yang **migrasinya sama** dengan laptop (impor
+   menolak bila berbeda). Biasanya cukup: laptop di `main` terbaru dan `main` sudah ter-deploy.
+3. **Kirim & impor** — staging dulu, lalu produksi:
+   ```powershell
+   scp ekspor\konten-<waktu>.tar.gz ubuntu@<ip-vm>:/tmp/
+   ```
+   ```bash
+   sudo portofolio-impor-konten staging /tmp/konten-<waktu>.tar.gz --ya
+   # cek https://staging.<domain>, lalu:
+   sudo portofolio-impor-konten production /tmp/konten-<waktu>.tar.gz --ya
+   shred -u /tmp/konten-<waktu>.tar.gz
+   ```
+4. Hapus juga arsip di laptop bila tidak diperlukan lagi.
+
+Yang dilakukan `portofolio-impor-konten`:
+- Menolak arsip yang memuat symlink, jalur `..`, berkas tak dikenal, checksum salah, berkas di luar
+  `SHA256SUMS`, atau SQL selain `INSERT` ke tabel konten; menolak bila migrasi berbeda.
+- **Backup otomatis** (`portofolio-backup <env>`) sebelum mengubah apa pun.
+- Mode pemeliharaan → hapus + isi ulang tabel konten dalam **satu transaksi** (gagal = tidak ada yang
+  berubah), sebagai user DB aplikasi yang hanya berhak atas database web.
+- Folder gambar & CV lama disimpan sebagai `*.sebelum-impor-<waktu>` (hapus setelah dicek).
+- Cache dibersihkan, keluar dari pemeliharaan, cek kesehatan.
+
+Impor **mengganti seluruh konten** di server. Kalau sudah ada konten yang diisi langsung di server,
+ekspor dari laptop akan menimpanya — pilih satu tempat mengisi konten. Untuk membatalkan: pulihkan
+backup yang dibuat otomatis (§6).
+
+Waktu terbit/dibuat tidak bergeser walau MySQL laptop memakai WIB dan server UTC: ekspor memakai
+`--skip-tz-utc`, sehingga nilai ditulis persis seperti yang dibaca Laravel.

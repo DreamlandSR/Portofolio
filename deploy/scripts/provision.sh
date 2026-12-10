@@ -329,7 +329,10 @@ install -m 0750 "$AKAR/scripts/deploy.sh" /usr/local/sbin/portofolio-deploy
 install -m 0750 "$AKAR/scripts/rollback.sh" /usr/local/sbin/portofolio-rollback
 install -m 0750 "$AKAR/scripts/backup.sh" /usr/local/sbin/portofolio-backup
 install -m 0750 "$AKAR/scripts/restore.sh" /usr/local/sbin/portofolio-restore
+install -m 0750 "$AKAR/scripts/impor-konten.sh" /usr/local/sbin/portofolio-impor-konten
 install -m 0640 "$AKAR/scripts/lib.sh" /usr/local/sbin/portofolio-lib.sh
+install -d -m 0755 /usr/local/share/portofolio
+install -m 0644 "$AKAR/konten-tabel.txt" /usr/local/share/portofolio/konten-tabel.txt
 
 install -m 0644 "$AKAR/systemd/portofolio-service@.service" /etc/systemd/system/
 install -m 0644 "$AKAR/systemd/portofolio-queue@.service" /etc/systemd/system/

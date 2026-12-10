@@ -12,6 +12,9 @@ web/public/hot
 # Rust
 service/target/
 
+# Arsip ekspor konten (berisi CV & data profil) — scripts/ekspor-konten.ps1
+/ekspor/
+
 # OS / editor
 .DS_Store
 Thumbs.db
