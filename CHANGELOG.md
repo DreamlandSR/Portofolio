@@ -18,6 +18,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/); ve
 - **Infrastruktur**: konfigurasi Nginx/PHP-FPM/systemd, provisioning VM, deploy dengan rilis atomik
   & rollback otomatis, backup harian + restore, workflow deploy dengan persetujuan produksi,
   CI `infra`, dokumen `docs/OPERASIONAL.md` (T-20).
+- **Pindah konten**: `scripts/ekspor-konten.ps1` (laptop) + `portofolio-impor-konten` (server) untuk
+  memindahkan konten lokal ke staging/produksi tanpa akun admin, pesan kontak, maupun statistik (T-21).
 
 ### Keamanan & privasi
 - CSP dengan nonce, HSTS, header keamanan; service hanya di loopback dengan token; pesan kontak

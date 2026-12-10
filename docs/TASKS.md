@@ -38,6 +38,7 @@ Aturan:
 | Polish & rilis | T-18 SEO lengkap: Open Graph, JSON-LD, sitemap, robots | web | T-10, T-13 |
 | | T-19 Audit aksesibilitas & performa | web | semua tugas web |
 | | T-20 Infrastruktur staging/produksi & deploy | repo | semua |
+| Pasca-MVP | T-21 Ekspor konten lokal → impor ke server | repo | T-20 |
 
 Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dikerjakan beriringan dengan web (T-02 → T-03 → T-05 …).
 
@@ -376,3 +377,16 @@ Jalur paralel yang aman: service (T-04a → T-08a → T-16a → T-17a) dapat dik
   - [ ] Pemantau uptime terpasang; dokumen serah terima (`docs/OPERASIONAL.md`). — dokumen selesai; ⏳ UptimeRobot dipasang pemilik (OPERASIONAL §7).
   - [ ] Checklist Fase 6 terpenuhi; **deploy produksi hanya setelah persetujuan eksplisit pemilik**. — status per butir di OPERASIONAL §10; ⏳ deploy pertama menunggu VM, domain, dan persetujuan pemilik.
 - Catatan teknis: membutuhkan akun Oracle Cloud & domain/subdomain dari pemilik (tidak dikerjakan agent tanpa akses).
+
+## T-21: Ekspor konten lokal → impor ke server
+- Status: review (diuji di Laragon + container Ubuntu 24.04 dengan MySQL 8; artisan diganti stub karena PHP 8.4 dari Launchpad tidak terjangkau saat uji)
+- Layanan: repo (script lokal PowerShell + script server; tanpa perubahan kode aplikasi)
+- Branch: `chore/T-21-ekspor-konten`
+- Latar: hosting produksi belum tersedia; pemilik mengisi konten di lokal (Laragon) dan konten itu harus bisa dipindahkan ke staging/produksi nanti tanpa diketik ulang.
+- Kriteria penerimaan:
+  - [x] `scripts/ekspor-konten.ps1` membuat satu arsip berisi data tabel **konten** saja (profil, keahlian, pengalaman, pendidikan, CV, media, proyek, blog) + berkas `storage/app/public/media` & `storage/app/private/cv` + daftar migrasi + `SHA256SUMS`.
+  - [x] Tidak ikut: akun admin, sesi, cache, antrean, **pesan kontak** (data pribadi pengunjung, terenkripsi dengan `APP_KEY` lokal), dan statistik service (data uji lokal).
+  - [x] Daftar tabel konten satu sumber (`deploy/konten-tabel.txt`); test gagal bila ada tabel baru yang belum digolongkan konten/dikecualikan.
+  - [x] `portofolio-impor-konten <env> <arsip> --ya` di server: verifikasi checksum, isi arsip (tanpa symlink/jalur aneh), SQL hanya menyentuh tabel konten, dan migrasi lokal = server; backup otomatis sebelum impor; impor DB dalam satu transaksi; berkas lama disimpan; cek kesehatan.
+  - [x] Waktu (`created_at`, `published_at`) tidak bergeser walau zona waktu MySQL lokal ≠ server.
+  - [x] Diuji: ekspor dari Laragon → impor ke container Ubuntu 24.04 (staging) → data & berkas identik (byte per byte); dokumentasi di `docs/OPERASIONAL.md` §12. Catatan: tampilan halaman di server nyata diverifikasi saat impor pertama ke staging.

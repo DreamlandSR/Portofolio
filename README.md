@@ -9,7 +9,7 @@ Monorepo website Portofolio:
 | `docs/` | PRD, arsitektur, daftar tugas, kontrak API (`api/openapi.yaml`) |
 | `.agents/skills/` | Skill agent: `alur-pembuatan-website`, `review-standar-website` |
 | `.github/workflows/` | CI: web, service, api (lint OpenAPI), infra (shellcheck, nginx -t), secrets; `deploy` (staging otomatis, produksi dengan persetujuan) |
-| `scripts/` | Script setup lingkungan lokal + demo sementara lewat Cloudflare Quick Tunnel |
+| `scripts/` | Script setup lingkungan lokal, demo sementara (Cloudflare Quick Tunnel), ekspor konten ke server |
 | `deploy/` | Konfigurasi server (Nginx, PHP-FPM, systemd, cron) + script provisioning, deploy, rollback, backup, restore |
 
 Aturan untuk agent AI ada di `AGENTS.md` (root), `web/AGENTS.md`, dan `service/AGENTS.md`.
@@ -78,6 +78,11 @@ Script mencetak alamat `https://….trycloudflare.com` (berubah setiap dijalanka
   memang siap dipublikasikan. Laptop harus tetap menyala; bukan pengganti hosting produksi.
 
 Uji mode demo tanpa membuka ke internet: `scripts\demo-tunnel.ps1 -TanpaTunnel -Menit 5`.
+
+## Memindahkan konten ke server
+
+Konten yang diisi di lokal bisa dipindahkan ke staging/produksi: `scripts\ekspor-konten.ps1` membuat
+arsip, lalu `sudo portofolio-impor-konten <env> <arsip> --ya` di server. Lihat `docs/OPERASIONAL.md` §12.
 
 ## Pemeriksaan sebelum PR
 

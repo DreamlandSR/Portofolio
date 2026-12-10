@@ -1,0 +1,18 @@
+# Tabel KONTEN di database web yang dipindahkan oleh scripts/ekspor-konten.ps1
+# dan portofolio-impor-konten (deploy/scripts/impor-konten.sh). Satu nama per baris.
+#
+# Tabel yang SENGAJA tidak ikut (dan alasannya) ada di
+# web/tests/Feature/Ops/KontenTabelTest.php. Menambah migrasi tabel baru tanpa
+# menggolongkannya di salah satu tempat membuat test itu gagal.
+profiles
+skills
+experiences
+educations
+cv_files
+media
+projects
+project_skill
+categories
+tags
+posts
+post_tag
